@@ -1,0 +1,352 @@
+/* ==========================================================================
+   Pokédex — "collector's binder" theme
+   Cards sit in binder pockets; cards you own get a holo foil edge.
+   ========================================================================== */
+
+:root {
+  --ink: #1b2340;          /* text, header */
+  --ink-soft: #6a7390;     /* secondary text */
+  --page: #e9ecf3;         /* binder page background */
+  --pocket: #ffffff;       /* card pockets, panels */
+  --pocket-edge: #cfd5e3;  /* pocket outline */
+  --red: #d9381e;          /* Poké Ball red: brand + main actions */
+  --red-dark: #b82c15;
+  --line: #dfe3ec;
+  --foil: linear-gradient(120deg, #5ee7df 0%, #8fb8ff 30%, #b490f5 55%, #f6a6c8 75%, #f6d365 100%);
+  --display: 'Bricolage Grotesque', 'Figtree', system-ui, sans-serif;
+  --body: 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --radius-panel: 18px;
+  --radius-pocket: 10px;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font-family: var(--body);
+  font-size: 16px;
+  line-height: 1.5;
+  background: var(--page);
+  color: var(--ink);
+}
+a { color: inherit; text-decoration: none; }
+h1, h2, h3 { font-family: var(--display); line-height: 1.15; letter-spacing: -0.01em; }
+h1 { font-size: clamp(30px, 4vw, 42px); font-weight: 800; margin: 4px 0 8px; }
+h2 { font-size: 24px; font-weight: 700; }
+h3 { font-size: 18px; font-weight: 700; }
+code { font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; }
+:focus-visible { outline: 3px solid #8fb8ff; outline-offset: 2px; border-radius: 6px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+
+/* ---------- Header ---------- */
+.header {
+  position: sticky; top: 0; z-index: 100;
+  display: flex; align-items: center; gap: 28px; flex-wrap: wrap;
+  padding: 12px max(24px, calc((100vw - 1180px) / 2));
+  background: var(--ink);
+  border-bottom: 4px solid var(--red);
+}
+.logo {
+  display: inline-flex; align-items: center; gap: 10px;
+  color: #fff; font-family: var(--display); font-size: 24px; font-weight: 800; letter-spacing: -0.02em;
+}
+/* small Poké Ball mark */
+.logo::before {
+  content: ''; width: 22px; height: 22px; border-radius: 50%; flex: none;
+  background:
+    radial-gradient(circle at 50% 50%, #fff 0 3px, var(--ink) 3.5px 5px, transparent 5.5px),
+    linear-gradient(to bottom, var(--red) 0 46%, var(--ink) 46% 54%, #fff 54% 100%);
+  box-shadow: 0 0 0 2px #fff;
+}
+.nav { display: flex; gap: 4px; flex-wrap: wrap; }
+.nav a {
+  color: rgba(255, 255, 255, .72); font-weight: 600; padding: 7px 12px; border-radius: 999px;
+  transition: background .15s, color .15s;
+}
+.nav a:hover { color: #fff; background: rgba(255, 255, 255, .08); }
+.nav a.active { color: var(--ink); background: #fff; }
+.nav-count {
+  display: inline-block; min-width: 22px; padding: 0 7px; margin-left: 6px; border-radius: 999px;
+  background: var(--red); color: #fff; font-size: 12px; font-weight: 800; line-height: 20px; text-align: center;
+}
+
+/* ---------- Page frame ---------- */
+.container { max-width: 1180px; margin: 0 auto; padding: 28px 24px 48px; }
+.footer { text-align: center; font-size: 13px; color: var(--ink-soft); padding: 28px 24px 40px; }
+.message { text-align: center; padding: 48px 16px; color: var(--ink-soft); }
+.message a, .back, .link-btn { color: var(--red); font-weight: 600; }
+.back { display: inline-block; margin-bottom: 8px; }
+.back:hover, .link-btn:hover { text-decoration: underline; }
+.link-btn { background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
+.count, .tcg-hint { color: var(--ink-soft); font-size: 14px; }
+.tcg-hint { margin: 6px 0 14px; }
+.tcg-hint a { color: var(--red); font-weight: 600; }
+
+/* White panel for detail pages */
+.detail {
+  background: var(--pocket); border-radius: var(--radius-panel); padding: clamp(18px, 3vw, 32px);
+  border: 1px solid var(--line);
+}
+
+/* ---------- Controls (search, dropdowns, tabs) ---------- */
+.controls { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0 8px; }
+.controls input, .controls select {
+  height: 44px; padding: 0 14px; font: inherit; font-size: 15px; color: var(--ink);
+  background: var(--pocket); border: 1px solid var(--pocket-edge); border-radius: 12px;
+}
+.controls input { flex: 1; min-width: 220px; }
+.controls input:focus, .controls select:focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 3px rgba(27, 35, 64, .12); }
+.controls select { text-transform: capitalize; cursor: pointer; }
+.controls .set-select { text-transform: none; max-width: 300px; }
+.controls .sort-select { text-transform: none; }
+
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+.tab {
+  padding: 8px 16px; border: 1px solid var(--pocket-edge); border-radius: 999px; background: var(--pocket);
+  font: inherit; font-weight: 600; color: var(--ink); cursor: pointer;
+}
+.tab:hover { border-color: var(--ink); }
+.tab.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+
+.more {
+  display: block; margin: 28px auto 0; padding: 12px 28px; border: 0; border-radius: 999px;
+  background: var(--ink); color: #fff; font: inherit; font-weight: 700; cursor: pointer;
+}
+.more:hover { background: #2a3560; }
+
+/* ---------- Pokémon list ---------- */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 14px; margin-top: 10px; }
+.card {
+  display: flex; flex-direction: column; align-items: center;
+  background: var(--pocket); border: 1px solid var(--line); border-radius: 16px; padding: 14px 12px 16px; text-align: center;
+  transition: border-color .15s, box-shadow .15s;
+}
+.card:hover { border-color: var(--ink); box-shadow: 0 6px 18px rgba(27, 35, 64, .10); }
+.card img { width: 120px; height: 120px; object-fit: contain; }
+.number { color: var(--ink-soft); font-size: 13px; font-variant-numeric: tabular-nums; }
+.name { text-transform: capitalize; margin: 2px 0 0; font-family: var(--display); font-size: 18px; }
+
+/* ---------- Pokémon detail ---------- */
+.detail-top { display: flex; gap: 28px; flex-wrap: wrap; align-items: center; }
+.detail-top > img { background: var(--page); border-radius: 50%; padding: 12px; }
+.detail-top h1.name { font-size: clamp(34px, 5vw, 48px); margin: 2px 0 6px; }
+.flavor { max-width: 560px; color: #3a4466; }
+.types { display: flex; gap: 6px; margin: 8px 0; }
+.type { padding: 3px 12px; border-radius: 999px; color: #fff; font-size: 13px; font-weight: 600; text-transform: capitalize; background: #777; }
+.type-fire { background: #e8742a; } .type-water { background: #4f86e8; } .type-grass { background: #5fae3c; }
+.type-electric { background: #d9a800; } .type-ice { background: #3fb0b5; } .type-fighting { background: #c22e28; }
+.type-poison { background: #9b3d99; } .type-ground { background: #b8913a; } .type-flying { background: #7d6fe0; }
+.type-psychic { background: #ee4f7e; } .type-bug { background: #8fa313; } .type-rock { background: #a8933a; }
+.type-ghost { background: #6a508c; } .type-dragon { background: #6236e8; } .type-dark { background: #5e4a3d; }
+.type-steel { background: #7d7fa0; } .type-fairy { background: #d277a5; } .type-normal { background: #9a9970; }
+.stats { display: grid; gap: 8px; max-width: 560px; }
+.stat { display: grid; grid-template-columns: 140px 40px 1fr; align-items: center; gap: 10px; }
+.stat-name { text-transform: capitalize; color: var(--ink-soft); }
+.bar { background: var(--page); border-radius: 999px; height: 10px; overflow: hidden; }
+.bar div { background: var(--ink); height: 100%; border-radius: 999px; }
+
+/* ---------- Rarity filter chips ---------- */
+.tcg { margin-top: 36px; }
+.tcg-badges { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0 6px; }
+.badge {
+  padding: 6px 13px; border-radius: 999px; font: inherit; font-size: 14px; font-weight: 600;
+  border: 1px solid var(--pocket-edge); background: var(--pocket); color: var(--ink);
+}
+button.badge { cursor: pointer; transition: border-color .12s, background .12s; }
+button.badge:hover:not(:disabled) { border-color: var(--ink); }
+button.badge:disabled { cursor: default; }
+.badge.no { color: #a1a8bd; background: transparent; border-style: dashed; }
+.badge.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+
+/* ---------- Card pockets (the binder) ---------- */
+.tcg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(172px, 1fr)); gap: 16px; margin-top: 10px; }
+.tcg-card {
+  position: relative;
+  display: flex; flex-direction: column; gap: 3px;
+  padding: 10px 10px 12px;
+  background: var(--pocket);
+  border: 1px solid var(--pocket-edge);
+  border-radius: var(--radius-pocket);
+  /* the sleeve opening at the top of a pocket */
+  box-shadow: inset 0 6px 0 -3px #f1f3f8;
+}
+/* cards you own: holographic foil edge */
+.tcg-card.is-owned {
+  border: 2px solid transparent;
+  background: linear-gradient(var(--pocket), var(--pocket)) padding-box, var(--foil) border-box;
+}
+.tcg-card.is-removed { opacity: .45; }
+.tcg-card img { width: 100%; border-radius: 7px; aspect-ratio: 63 / 88; object-fit: contain; display: block; margin-bottom: 6px; }
+.tcg-name { font-weight: 700; line-height: 1.3; }
+.tcg-set, .tcg-date { font-size: 13px; color: var(--ink-soft); }
+.tcg-set code, .missing code {
+  font-size: 12px; background: var(--page); padding: 1px 6px; border-radius: 5px; user-select: all; color: var(--ink);
+}
+.tcg-note { font-size: 12px; color: var(--ink-soft); margin-top: 18px; }
+.name-btn { background: none; border: 0; padding: 0; font: inherit; font-weight: 700; text-align: left; color: inherit; cursor: pointer; }
+.name-btn:hover { color: var(--red); }
+.zoomable { cursor: zoom-in; }
+
+/* Empty pocket: no picture yet */
+.tcg-noimg {
+  aspect-ratio: 63 / 88; width: 100%; margin-bottom: 6px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px;
+  padding: 10px; text-align: center;
+  color: var(--ink-soft); font-size: 13px; font-weight: 600;
+  background: repeating-linear-gradient(135deg, #f4f6fa 0 10px, #eef1f6 10px 20px);
+  border: 1.5px dashed var(--pocket-edge); border-radius: 7px;
+}
+.tcg-noimg code { font-size: 11px; background: #fff; padding: 2px 6px; border-radius: 4px; color: var(--ink); user-select: all; }
+.lookup-link {
+  display: block; width: 100%; max-width: 150px; padding: 6px 8px; border-radius: 8px;
+  background: #fff; border: 1px solid var(--pocket-edge); color: var(--ink); font-size: 12px; font-weight: 700;
+}
+.lookup-link:hover { border-color: var(--ink); }
+
+/* "I have it" button */
+.own-btn {
+  margin-top: 8px; width: 100%; padding: 8px 10px; border-radius: 999px;
+  border: 1.5px solid var(--ink); background: transparent; color: var(--ink);
+  font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+  transition: background .12s, transform .08s;
+}
+.own-btn:hover { background: var(--page); }
+.own-btn:active { transform: scale(.97); }
+.own-btn.on { border-color: transparent; background: var(--foil); color: var(--ink); }
+.own-btn.on:hover { filter: saturate(1.2); }
+
+/* ---------- Trainers & Energy ---------- */
+.tgrid { grid-template-columns: repeat(auto-fill, minmax(172px, 1fr)); }
+.tcard { padding: 10px 10px 14px; border-radius: var(--radius-pocket); }
+.tcard img { width: 100%; height: auto; aspect-ratio: 63 / 88; object-fit: contain; border-radius: 7px; }
+.tcard .name { font-size: 16px; margin: 8px 0 0; text-transform: none; }
+.kind-label { color: var(--ink-soft); font-weight: 600; margin-top: -4px; }
+
+/* ---------- Sets ---------- */
+.series h2 { margin: 36px 0 12px; padding-bottom: 8px; border-bottom: 2px solid var(--line); }
+.set-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); gap: 14px; }
+.set-tile {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center;
+  background: var(--pocket); border: 1px solid var(--line); border-radius: 16px; padding: 16px 14px;
+  transition: border-color .15s, box-shadow .15s;
+}
+.set-tile:hover { border-color: var(--ink); box-shadow: 0 6px 18px rgba(27, 35, 64, .10); }
+.set-logo { height: 72px; width: 100%; display: grid; place-items: center; margin-bottom: 6px; }
+.set-logo img { max-height: 72px; max-width: 100%; object-fit: contain; }
+.set-logo-text {
+  display: inline-block; padding: 6px 12px; border-radius: 8px; background: var(--page); color: var(--ink-soft);
+  font-size: 13px; font-weight: 700;
+}
+.set-name { font-weight: 700; line-height: 1.25; }
+.set-meta { font-size: 13px; color: var(--ink-soft); }
+.set-head { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; margin: 8px 0 16px; }
+.set-head-logo { max-height: 96px; max-width: 260px; object-fit: contain; }
+.set-head h1 { margin: 0 0 4px; }
+.progress { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 8px; font-size: 15px; }
+.progress-bar { flex: 1; min-width: 200px; max-width: 440px; height: 12px; background: var(--page); border-radius: 999px; overflow: hidden; }
+.progress-bar > div { height: 100%; background: var(--foil); border-radius: 999px; transition: width .3s; }
+a.set-link { color: inherit; text-decoration: underline; text-decoration-color: var(--pocket-edge); text-underline-offset: 3px; }
+a.set-link:hover { color: var(--red); text-decoration-color: currentColor; }
+
+/* ---------- I Have It / Missing ---------- */
+.collection .tcg h3, .missing .tcg h3 { margin: 28px 0 4px; }
+.collection a.tcg-name:hover { color: var(--red); }
+
+/* ---------- Zoom + card viewer ---------- */
+.lightbox {
+  position: fixed; inset: 0; z-index: 1000; padding: 24px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: rgba(15, 20, 38, .86); cursor: zoom-out; animation: fade .15s;
+}
+.lightbox img { max-width: min(92vw, 700px); max-height: 82vh; object-fit: contain; border-radius: 14px; cursor: default; }
+.lightbox-caption { color: #fff; margin-top: 12px; text-transform: capitalize; text-align: center; }
+.lightbox-close {
+  position: absolute; top: 14px; right: 18px; width: 44px; height: 44px; border-radius: 50%;
+  background: rgba(255, 255, 255, .12); border: 0; color: #fff; font-size: 28px; line-height: 1; cursor: pointer;
+}
+.lightbox-close:hover { background: rgba(255, 255, 255, .22); }
+@keyframes fade { from { opacity: 0 } to { opacity: 1 } }
+
+.card-viewer { overflow-y: auto; justify-content: flex-start; }
+.cv-box {
+  margin: auto; display: flex; gap: 32px; flex-wrap: wrap; justify-content: center;
+  width: 100%; max-width: 1000px; padding: clamp(18px, 3vw, 32px);
+  background: var(--pocket); color: var(--ink); border-radius: var(--radius-panel); cursor: default; text-align: left;
+}
+.cv-image { flex: 0 1 370px; min-width: 240px; }
+.cv-image img, .cv-image .tcg-noimg { width: 100%; max-height: none; border-radius: 14px; aspect-ratio: 63 / 88; object-fit: contain; }
+.cv-image img { box-shadow: 0 14px 36px rgba(15, 20, 38, .28); }
+.cv-info { flex: 1 1 340px; min-width: 260px; }
+.cv-info h2 { margin: 0 0 4px; font-size: 32px; font-weight: 800; }
+.cv-info h3 { margin: 20px 0 8px; font-size: 18px; padding-bottom: 6px; border-bottom: 2px solid var(--line); }
+.cv-sub { color: var(--ink-soft); margin: 0 0 4px; }
+.cv-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; align-items: center; }
+.cv-label { font-weight: 700; }
+.cv-attack { margin: 12px 0; padding: 12px 14px; background: var(--page); border-radius: 12px; }
+.cv-attack-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.cv-attack-head strong { font-family: var(--display); font-size: 17px; }
+.cv-attack p { margin: 6px 0 0; line-height: 1.5; color: #3a4466; }
+.cv-damage { font-family: var(--display); font-weight: 800; font-size: 20px; margin-left: auto; }
+.cv-ability { background: var(--red); color: #fff; font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 6px; }
+.cv-flavor { font-style: italic; color: var(--ink-soft); margin-top: 16px; }
+.energy {
+  display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%;
+  font-size: 11px; font-weight: 800; margin-right: 3px; vertical-align: middle;
+  box-shadow: inset 0 0 0 1.5px rgba(0, 0, 0, .12);
+}
+
+/* ---------- Back to top ---------- */
+.to-top {
+  position: fixed; right: 22px; bottom: 22px; z-index: 50; width: 48px; height: 48px; border-radius: 50%; border: 0;
+  background: var(--ink); color: #fff; font-size: 20px; cursor: pointer; box-shadow: 0 6px 16px rgba(15, 20, 38, .3);
+}
+.to-top:hover { background: var(--red); }
+
+/* ---------- Small screens ---------- */
+@media (max-width: 640px) {
+  .header { gap: 10px; padding: 10px 14px; }
+  .nav a { padding: 6px 9px; font-size: 14px; }
+  .container { padding: 18px 14px 40px; }
+  .grid, .tcg-grid, .tgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .set-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .stat { grid-template-columns: 110px 34px 1fr; }
+  .controls .set-select { max-width: none; flex: 1; }
+}
+
+/* Previous / next Pokémon */
+.detail > .back { margin-bottom: 0; }
+.dex-nav { display: flex; justify-content: space-between; gap: 10px; margin: 12px 0 18px; }
+.dex-step {
+  display: inline-flex; align-items: center; gap: 8px; max-width: 48%;
+  padding: 6px 14px 6px 10px; border: 1px solid var(--pocket-edge); border-radius: 999px;
+  background: var(--pocket); color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; text-transform: capitalize;
+}
+.dex-step.next { padding: 6px 10px 6px 14px; }
+.dex-step:hover { border-color: var(--ink); }
+.dex-step img { width: 40px; height: 40px; object-fit: contain; }
+.dex-step small { color: var(--ink-soft); font-weight: 600; margin-right: 2px; }
+@media (max-width: 640px) { .dex-step > span:not([aria-hidden]) { display: none; } }
+
+/* "Removed … Undo" bar */
+.toast {
+  position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 200;
+  display: flex; align-items: center; gap: 14px; max-width: calc(100vw - 32px);
+  padding: 12px 14px 12px 18px; border-radius: 999px;
+  background: var(--ink); color: #fff; box-shadow: 0 10px 28px rgba(15, 20, 38, .35);
+  animation: toast-in .18s ease-out;
+}
+.toast button {
+  border: 0; border-radius: 999px; padding: 6px 14px; cursor: pointer;
+  background: #fff; color: var(--ink); font: inherit; font-weight: 700;
+}
+.toast button:hover { background: var(--page); }
+@keyframes toast-in { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+/* Footer links + Page not found */
+.footer p { margin: 4px auto; max-width: 720px; }
+.footer a { color: var(--ink); text-decoration: underline; text-underline-offset: 2px; }
+.not-found { text-align: center; padding: 64px 16px; }
+.not-found p { color: var(--ink-soft); }
+.not-found-links { display: flex; gap: 10px; justify-content: center; margin-top: 18px; }
+.not-found-links a { padding: 10px 18px; border-radius: 999px; background: var(--ink); color: #fff; font-weight: 700; }
+.not-found-links a:hover { background: var(--red); }

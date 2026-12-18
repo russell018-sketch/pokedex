@@ -1,0 +1,14 @@
+# Installed packages and build output (recreated by npm install / npm run build)
+node_modules
+dist
+
+# Secrets: API keys etc. Never upload these
+.env
+.env.*
+
+# Editor / system files
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+*.log
