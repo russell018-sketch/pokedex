@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom'
 import { getCardsByIds, setIdOf } from '../api.js'
 import { useOwned } from '../owned.js'
 import CardViewer from '../components/CardViewer.jsx'
-import OwnedButton from '../components/OwnedButton.jsx'
 import CardImage from '../components/CardImage.jsx'
 
 // Where to send you when you click a card's name
@@ -101,7 +100,7 @@ export default function Collection() {
                     <Link to={cardLink(c)} className="tcg-name">{c.name}</Link>
                     <span className="tcg-set"><Link to={`/sets/${setIdOf(c.id)}`} className="set-link">{c.setName}</Link> · {c.number}{c.setTotal ? `/${c.setTotal}` : ''}</span>
                     <span className="tcg-set">{c.rarity}</span>
-                    <OwnedButton owned onToggle={() => remove(c)} />
+                    <button type="button" className="own-btn remove-btn" onClick={() => remove(c)} aria-label={`Remove ${c.name} from your collection`}>Remove</button>
                   </div>
                 ))}
               </div>
