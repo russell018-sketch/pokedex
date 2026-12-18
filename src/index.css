@@ -50,13 +50,10 @@ code { font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; }
   display: inline-flex; align-items: center; gap: 10px;
   color: #fff; font-family: var(--display); font-size: 24px; font-weight: 800; letter-spacing: -0.02em;
 }
-/* small Poké Ball mark */
+/* site icon (same as the browser tab icon) */
 .logo::before {
-  content: ''; width: 22px; height: 22px; border-radius: 50%; flex: none;
-  background:
-    radial-gradient(circle at 50% 50%, #fff 0 3px, var(--ink) 3.5px 5px, transparent 5.5px),
-    linear-gradient(to bottom, var(--red) 0 46%, var(--ink) 46% 54%, #fff 54% 100%);
-  box-shadow: 0 0 0 2px #fff;
+  content: ''; width: 28px; height: 28px; border-radius: 7px; flex: none;
+  background: url('/favicon.svg') center / contain no-repeat;
 }
 .nav { display: flex; gap: 4px; flex-wrap: wrap; }
 .nav a {
@@ -305,6 +302,7 @@ a.set-link:hover { color: var(--red); text-decoration-color: currentColor; }
 /* ---------- Small screens ---------- */
 @media (max-width: 640px) {
   .header { gap: 10px; padding: 10px 14px; }
+  .logo { font-size: 20px; }
   .nav a { padding: 6px 9px; font-size: 14px; }
   .container { padding: 18px 14px 40px; }
   .grid, .tcg-grid, .tgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -354,3 +352,20 @@ a.set-link:hover { color: var(--red); text-decoration-color: currentColor; }
 /* "Remove" on the I Have It page */
 .own-btn.remove-btn { border-color: var(--pocket-edge); color: var(--ink-soft); }
 .own-btn.remove-btn:hover { border-color: var(--red); background: var(--red); color: #fff; }
+
+/* Backup box on I Have It */
+.backup {
+  display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  margin: 14px 0 6px; padding: 14px 16px; border-radius: 14px;
+  background: var(--pocket); border: 1px solid var(--line);
+}
+.backup p { margin: 2px 0 0; font-size: 14px; color: var(--ink-soft); max-width: 560px; }
+.backup-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.backup-btn {
+  padding: 9px 16px; border-radius: 999px; border: 1.5px solid var(--ink); background: var(--ink); color: #fff;
+  font: inherit; font-weight: 700; cursor: pointer;
+}
+.backup-btn:hover:not(:disabled) { background: #2a3560; }
+.backup-btn.secondary { background: transparent; color: var(--ink); }
+.backup-btn.secondary:hover { background: var(--page); }
+.backup-btn:disabled { opacity: .4; cursor: default; }

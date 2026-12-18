@@ -16,7 +16,7 @@ export default function App() {
   return (
     <>
       <header className="header">
-        <Link to="/" className="logo">Pokédex</Link>
+        <Link to="/" className="logo">Master Set Tracker</Link>
         <nav className="nav">
           <NavLink to="/" end>Pokémon</NavLink>
           <NavLink to="/cards">Trainers &amp; Energy</NavLink>

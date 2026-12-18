@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getCardsByIds, setIdOf } from '../api.js'
-import { useOwned } from '../owned.js'
+import { useOwned, exportOwned, importOwned, loadOwned } from '../owned.js'
 import CardViewer from '../components/CardViewer.jsx'
 import CardImage from '../components/CardImage.jsx'
 
@@ -32,14 +32,42 @@ export default function Collection() {
 
   // Load the cards that were owned when you opened the page.
   // Removing a card hides it right away; an "Undo" bar lets you bring it back.
-  const [ids] = useState(() => [...owned])
+  const [ids, setIds] = useState(() => [...owned])
   const [lastRemoved, setLastRemoved] = useState(null)
   useEffect(() => {
     if (!lastRemoved) return
     const t = setTimeout(() => setLastRemoved(null), 6000)
     return () => clearTimeout(t)
   }, [lastRemoved])
-  const remove = (c) => { toggle(c.id); setLastRemoved(c) }
+  const remove = (c) => { toggle(c.id); setLastRemoved(c); setNotice('') }
+
+  // Backup file: download / load
+  const [notice, setNotice] = useState('')
+  useEffect(() => {
+    if (!notice) return
+    const t = setTimeout(() => setNotice(''), 6000)
+    return () => clearTimeout(t)
+  }, [notice])
+  const fileInput = useRef(null)
+  const download = () => {
+    const n = exportOwned()
+    setLastRemoved(null)
+    setNotice(`Downloaded a backup of ${n} card${n === 1 ? '' : 's'}. Keep the file somewhere safe.`)
+  }
+  const load = async (e) => {
+    const file = e.target.files?.[0]
+    e.target.value = '' // lets you pick the same file again
+    if (!file) return
+    setLastRemoved(null)
+    try {
+      const { added, total } = await importOwned(file)
+      setNotice(added ? `Added ${added} card${added === 1 ? '' : 's'} from the backup. You now have ${total}.` : 'Every card in that backup is already in your collection.')
+      setCards(null)
+      setIds([...loadOwned()])
+    } catch (err) {
+      setNotice(err.message)
+    }
+  }
   const undo = () => { if (lastRemoved && !owned.has(lastRemoved.id)) toggle(lastRemoved.id); setLastRemoved(null) }
   useEffect(() => {
     if (!ids.length) { setCards([]); return }
@@ -71,6 +99,18 @@ export default function Collection() {
       <p className="count">
         {cards ? `${count} card${count === 1 ? '' : 's'} in your collection` : 'Loading your cards…'}
       </p>
+
+      <div className="backup">
+        <div>
+          <strong>Back up your collection</strong>
+          <p>Your cards are saved in this browser only. Download a backup to keep them safe or move them to another phone or computer.</p>
+        </div>
+        <div className="backup-actions">
+          <button type="button" className="backup-btn" onClick={download} disabled={!owned.size}>Download backup</button>
+          <button type="button" className="backup-btn secondary" onClick={() => fileInput.current?.click()}>Load backup</button>
+          <input ref={fileInput} type="file" accept=".json,application/json" hidden onChange={load} />
+        </div>
+      </div>
 
       {error && <p className="message">{error}</p>}
 
@@ -110,6 +150,7 @@ export default function Collection() {
       )}
 
       <CardViewer card={zoomed} onClose={closeViewer} />
+      {notice && !lastRemoved && <div className="toast" role="status">{notice}</div>}
       {lastRemoved && (
         <div className="toast" role="status">
           Removed <strong>{lastRemoved.name}</strong> from your collection.
