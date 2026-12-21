@@ -1,162 +1,221 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { getCardsByIds, setIdOf } from '../api.js'
-import { useOwned, exportOwned, importOwned, loadOwned } from '../owned.js'
-import CardViewer from '../components/CardViewer.jsx'
+import { getCardsByIds, getSeriesWithSets, setIdOf } from '../api.js'
+import { useOwned } from '../owned.js'
 import CardImage from '../components/CardImage.jsx'
+import CardViewer from '../components/CardViewer.jsx'
+import SetLogo from '../components/SetLogo.jsx'
 
-// Where to send you when you click a card's name
-function cardLink(c) {
-  if (c.category === 'Pokemon' && c.dexId) return `/pokemon/${c.dexId}`
+function cardLink(card) {
+  if (card.category === 'Pokemon' && card.dexId) {
+    return `/pokemon/${card.dexId}`
+  }
+
   const kind =
-    c.category === 'Energy' ? 'energy'
-      : { Supporter: 'supporter', Item: 'item', Tool: 'tool', Stadium: 'stadium' }[c.trainerType] ?? 'other'
-  return `/cards/${kind}/${encodeURIComponent(c.name)}`
+    card.category === 'Energy'
+      ? 'energy'
+      : {
+          Supporter: 'supporter',
+          Item: 'item',
+          Tool: 'tool',
+          Stadium: 'stadium',
+        }[card.trainerType] ?? 'other'
+
+  return `/cards/${kind}/${encodeURIComponent(card.name)}`
 }
 
-const SORTS = {
-  set: 'Group by set',
-  name: 'Name A → Z',
-  rarity: 'Group by rarity',
-}
-
-// "I Have It": every card you ticked, in one place
 export default function Collection() {
   const [owned, toggle] = useOwned()
-  const [cards, setCards] = useState(null)
+  const [cards, setCards] = useState([])
+  const [sets, setSets] = useState([])
   const [error, setError] = useState('')
   const [search, setSearch] = useState('')
-  const [sort, setSort] = useState('set')
+  const [selectedSet, setSelectedSet] = useState(null)
   const [zoomed, setZoomed] = useState(null)
-  const closeViewer = useCallback(() => setZoomed(null), [])
 
-  // Load the cards that were owned when you opened the page.
-  // Removing a card hides it right away; an "Undo" bar lets you bring it back.
-  const [ids, setIds] = useState(() => [...owned])
-  const [lastRemoved, setLastRemoved] = useState(null)
   useEffect(() => {
-    if (!lastRemoved) return
-    const t = setTimeout(() => setLastRemoved(null), 6000)
-    return () => clearTimeout(t)
-  }, [lastRemoved])
-  const remove = (c) => { toggle(c.id); setLastRemoved(c); setNotice('') }
+    let active = true
 
-  // Backup file: download / load
-  const [notice, setNotice] = useState('')
-  useEffect(() => {
-    if (!notice) return
-    const t = setTimeout(() => setNotice(''), 6000)
-    return () => clearTimeout(t)
-  }, [notice])
-  const fileInput = useRef(null)
-  const download = () => {
-    const n = exportOwned()
-    setLastRemoved(null)
-    setNotice(`Downloaded a backup of ${n} card${n === 1 ? '' : 's'}. Keep the file somewhere safe.`)
-  }
-  const load = async (e) => {
-    const file = e.target.files?.[0]
-    e.target.value = '' // lets you pick the same file again
-    if (!file) return
-    setLastRemoved(null)
-    try {
-      const { added, total } = await importOwned(file)
-      setNotice(added ? `Added ${added} card${added === 1 ? '' : 's'} from the backup. You now have ${total}.` : 'Every card in that backup is already in your collection.')
-      setCards(null)
-      setIds([...loadOwned()])
-    } catch (err) {
-      setNotice(err.message)
+    Promise.all([
+      getCardsByIds([...owned]),
+      getSeriesWithSets(),
+    ])
+      .then(([ownedCards, allSeries]) => {
+        if (!active) return
+        setCards(ownedCards)
+        setSets(allSeries.flatMap((series) => series.sets))
+      })
+      .catch(() => {
+        if (active) {
+          setError('Could not load your collection right now. Try again later.')
+        }
+      })
+
+    return () => {
+      active = false
     }
-  }
-  const undo = () => { if (lastRemoved && !owned.has(lastRemoved.id)) toggle(lastRemoved.id); setLastRemoved(null) }
-  useEffect(() => {
-    if (!ids.length) { setCards([]); return }
-    getCardsByIds(ids)
-      .then(setCards)
-      .catch(() => setError('Could not load your cards right now. Try again later.'))
-  }, [ids])
+  }, [owned])
 
-  const sections = useMemo(() => {
-    const q = search.trim().toLowerCase()
-    const list = (cards ?? [])
-      .filter((c) => owned.has(c.id))
-      .filter((c) => !q || c.name.toLowerCase().includes(q) || c.setName.toLowerCase().includes(q))
+  const groups = useMemo(() => {
+    const query = search.trim().toLowerCase()
+    const setInfo = new Map(sets.map((set) => [set.id, set]))
+    const cardsBySet = new Map()
+
+    for (const card of cards) {
+      const id = setIdOf(card.id)
+      const set = setInfo.get(id)
+      const setName = set?.name ?? card.setName ?? id
+
+      if (
+        query &&
+        !setName.toLowerCase().includes(query) &&
+        !card.name.toLowerCase().includes(query)
+      ) {
+        continue
+      }
+
+      if (!cardsBySet.has(id)) {
+        cardsBySet.set(id, [])
+      }
+      cardsBySet.get(id).push(card)
+    }
+
+    return [...cardsBySet.entries()]
+      .map(([id, setCards]) => ({
+        ...(setInfo.get(id) ?? {
+          id,
+          name: setCards[0]?.setName ?? id,
+        }),
+        cards: setCards.sort((a, b) => a.name.localeCompare(b.name)),
+      }))
       .sort((a, b) => a.name.localeCompare(b.name))
-    if (sort === 'name') return [{ title: '', list }]
-    const key = sort === 'set' ? (c) => c.setName || 'Unknown set' : (c) => c.rarity || 'Unknown rarity'
-    const map = new Map()
-    for (const c of list) map.set(key(c), [...(map.get(key(c)) ?? []), c])
-    return [...map.entries()]
-      .sort(([a], [b]) => a.localeCompare(b))
-      .map(([title, list]) => ({ title, list }))
-  }, [cards, search, sort, owned])
+  }, [cards, search, sets])
 
-  const count = (cards ?? []).filter((c) => owned.has(c.id)).length
+  const activeGroup = groups.find((group) => group.id === selectedSet)
+  const setCount = new Set([...owned].map(setIdOf)).size
 
   return (
     <section className="collection">
       <h1>I Have It</h1>
       <p className="count">
-        {cards ? `${count} card${count === 1 ? '' : 's'} in your collection` : 'Loading your cards…'}
+        {owned.size} card{owned.size === 1 ? '' : 's'} across {setCount} set
+        {setCount === 1 ? '' : 's'}
       </p>
-
-      <div className="backup">
-        <div>
-          <strong>Back up your collection</strong>
-          <p>Your cards are saved in this browser only. Download a backup to keep them safe or move them to another phone or computer.</p>
-        </div>
-        <div className="backup-actions">
-          <button type="button" className="backup-btn" onClick={download} disabled={!owned.size}>Download backup</button>
-          <button type="button" className="backup-btn secondary" onClick={() => fileInput.current?.click()}>Load backup</button>
-          <input ref={fileInput} type="file" accept=".json,application/json" hidden onChange={load} />
-        </div>
-      </div>
 
       {error && <p className="message">{error}</p>}
 
-      {cards && count === 0 && (
+      {owned.size === 0 && (
         <p className="message">
-          No cards yet. Open a <Link to="/">Pokémon</Link> or a <Link to="/cards">Trainer / Energy card</Link> and
-          tick <strong>"I have it"</strong>.
+          No cards yet. Open a <Link to="/">Pokémon</Link> or a{' '}
+          <Link to="/cards">Trainer / Energy card</Link> and tick{' '}
+          <strong>"I have it"</strong>.
         </p>
       )}
 
-      {cards && count > 0 && (
+      {owned.size > 0 && (
         <>
           <div className="controls">
-            <input type="search" placeholder="Search your cards or sets…" value={search} onChange={(e) => setSearch(e.target.value)} />
-            <select value={sort} onChange={(e) => setSort(e.target.value)} className="sort-select">
-              {Object.entries(SORTS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-            </select>
+            <input
+              type="search"
+              placeholder="Search your cards or sets…"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+            />
           </div>
 
-          {sections.map((s) => (
-            <div key={s.title || 'all'} className="tcg">
-              {s.title && <h3>{s.title} ({s.list.length})</h3>}
+          {!activeGroup && (
+            <>
+              <div className="set-grid">
+                {groups.map((group) => (
+                  <button
+                    key={group.id}
+                    type="button"
+                    className="set-tile"
+                    style={{
+                      font: 'inherit',
+                      color: 'inherit',
+                      cursor: 'pointer',
+                    }}
+                    onClick={() => setSelectedSet(group.id)}
+                  >
+                    <span className="set-logo">
+                      <SetLogo
+                        set={group}
+                        fallback={
+                          <span className="set-logo-text">{group.name}</span>
+                        }
+                      />
+                    </span>
+                    <span className="set-name">{group.name}</span>
+                    <span className="set-meta">
+                      You have {group.cards.length} card
+                      {group.cards.length === 1 ? '' : 's'}
+                    </span>
+                  </button>
+                ))}
+              </div>
+
+              {!groups.length && (
+                <p className="message">
+                  No cards or sets match “{search}”.
+                </p>
+              )}
+            </>
+          )}
+
+          {activeGroup && (
+            <section className="tcg">
+              <button
+                type="button"
+                className="back"
+                onClick={() => setSelectedSet(null)}
+              >
+                ← Back to sets
+              </button>
+
+              <h2>{activeGroup.name} — cards you have</h2>
+
               <div className="tcg-grid">
-                {s.list.map((c) => (
-                  <div key={c.id} className="tcg-card is-owned">
-                    <CardImage card={c} onClick={() => setZoomed(c)} />
-                    <Link to={cardLink(c)} className="tcg-name">{c.name}</Link>
-                    <span className="tcg-set"><Link to={`/sets/${setIdOf(c.id)}`} className="set-link">{c.setName}</Link> · {c.number}{c.setTotal ? `/${c.setTotal}` : ''}</span>
-                    <span className="tcg-set">{c.rarity}</span>
-                    <button type="button" className="own-btn remove-btn" onClick={() => remove(c)} aria-label={`Remove ${c.name} from your collection`}>Remove</button>
+                {activeGroup.cards.map((card) => (
+                  <div key={card.id} className="tcg-card is-owned">
+                    <CardImage
+                      card={card}
+                      onClick={() => setZoomed(card)}
+                    />
+
+                    <Link to={cardLink(card)} className="tcg-name">
+                      {card.name}
+                    </Link>
+
+                    <span className="tcg-set">
+                      {card.number}
+                      {card.setTotal ? `/${card.setTotal}` : ''}
+                    </span>
+
+                    {card.rarity && (
+                      <span className="tcg-set">{card.rarity}</span>
+                    )}
+
+                    <button
+                      type="button"
+                      className="own-btn remove-btn"
+                      onClick={() => toggle(card.id)}
+                      aria-label={`Remove ${card.name} from your collection`}
+                    >
+                      Remove
+                    </button>
                   </div>
                 ))}
               </div>
-            </div>
-          ))}
+            </section>
+          )}
         </>
       )}
 
-      <CardViewer card={zoomed} onClose={closeViewer} />
-      {notice && !lastRemoved && <div className="toast" role="status">{notice}</div>}
-      {lastRemoved && (
-        <div className="toast" role="status">
-          Removed <strong>{lastRemoved.name}</strong> from your collection.
-          <button type="button" onClick={undo}>Undo</button>
-        </div>
-      )}
+      <CardViewer
+        card={zoomed}
+        onClose={() => setZoomed(null)}
+      />
     </section>
   )
 }
