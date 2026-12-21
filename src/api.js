@@ -285,18 +285,81 @@ export async function getPrintings(kind, name) {
   return cards
 }
 
-// Full details for a list of card ids (used by the "I Have It" page)
 export async function getCardsByIds(ids) {
   const details = await Promise.all(
     ids.map((id) => getJSON(`${TCGDEX}/cards/${id}`).catch(() => null))
   )
-  return details.filter(Boolean).map((c) => ({
-    ...toCard(c, TRAINER_GROUPS),
-    rarity: c.rarity,
-    category: c.category,
-    dexId: c.dexId?.[0] ?? null,
-    trainerType: c.trainerType ?? null,
+
+  return details.filter(Boolean).map((card) => ({
+    ...toCard(card, TRAINER_GROUPS),
+    rarity: card.rarity,
+    category: card.category,
+    dexId: card.dexId?.[0] ?? null,
+    trainerType: card.trainerType ?? null,
+    regulationMark: card.regulationMark ?? null,
+    legal: card.legal ?? null,
+    stage: card.stage ?? null,
   }))
+}
+
+// Search Pokémon, Trainer and Energy printings for the wishlist picker.
+export async function searchTCGCards(query) {
+  const term = query.trim()
+  if (term.length < 2) return []
+  const lists = await Promise.all(
+    ['Pokemon', 'Trainer', 'Energy'].map((category) =>
+      getJSON(`${TCGDEX}/cards?category=eq:${category}&name=${encodeURIComponent(term)}`)
+    )
+  )
+  const found = new Map()
+  for (const card of lists.flat()) {
+    if (!found.has(card.id)) found.set(card.id, card)
+  }
+  const matches = [...found.values()].slice(0, 30)
+  const details = await getCardsByIds(matches.map((card) => card.id))
+  return details.map((card) => ({
+    ...card,
+    category: card.category,
+    trainerType: card.trainerType ?? null,
+    regulationMark: card.regulationMark ?? null,
+  }))
+}
+
+// Current Standard cards for suggestions and automatic deck building.
+export async function getDeckRecommendationCards() {
+  const key = 'deck-recommendation-cards'
+  if (cache.has(key)) return cache.get(key)
+
+  const categories = ['Pokemon', 'Trainer', 'Energy']
+  const lists = await Promise.all(
+    categories.map((category) =>
+      getJSON(
+        `${TCGDEX}/cards?category=eq:${category}&regulationMark=eq:H|I|J`
+      )
+    )
+  )
+
+  const sample = (list) => {
+    const usable = list.filter((card) => !isPocket(card.id))
+    const count = Math.min(18, usable.length)
+
+    return Array.from({ length: count }, (_, index) => {
+      const position = Math.floor(
+        (index * (usable.length - 1)) / Math.max(1, count - 1)
+      )
+      return usable[position]
+    })
+  }
+
+  const ids = [
+    ...new Set(
+      lists.flatMap((list) => sample(list).map((card) => card.id))
+    ),
+  ]
+
+  const cards = await getCardsByIds(ids)
+  cache.set(key, cards)
+  return cards
 }
 
 // ---------- Sets ----------

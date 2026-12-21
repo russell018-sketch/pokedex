@@ -5,6 +5,7 @@ import CardViewer from './CardViewer.jsx'
 import { useOwned } from '../owned.js'
 import OwnedButton from './OwnedButton.jsx'
 import CardImage from './CardImage.jsx'
+import WishlistButton from './WishlistButton.jsx'
 
 // Card grid with rarity badges, owned tracking and zoom.
 // Pokémon pages pass dexNumber; Trainer/Energy pages pass their own loader + groups.
@@ -76,6 +77,7 @@ export default function ArtRares({
                   <span className="tcg-set"><Link to={`/sets/${setIdOf(c.id)}`} className="set-link">{c.setName}</Link> · {c.number}{c.setTotal ? `/${c.setTotal}` : ''}</span>
                   {g.rarities.length > 1 && <span className="tcg-set">{c.rarity}</span>}
                   <OwnedButton owned={owned.has(c.id)} onToggle={() => toggle(c.id)} />
+                  <WishlistButton card={c} />
                 </div>
               ))}
             </div>

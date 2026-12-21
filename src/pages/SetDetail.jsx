@@ -6,6 +6,7 @@ import SetLogo from '../components/SetLogo.jsx'
 import { useOwned } from '../owned.js'
 import CardViewer from '../components/CardViewer.jsx'
 import OwnedButton from '../components/OwnedButton.jsx'
+import WishlistButton from '../components/WishlistButton.jsx'
 import useListParams from '../hooks/useListParams.js'
 
 // Every card in one set, in number order, with rarity badges and your progress
@@ -109,6 +110,7 @@ function SetPage({ setId }) {
               #{c.number}{official ? `/${official}` : ''}{groupShort(c.group) ? ` · ${groupShort(c.group)}` : ''}
             </span>
             <OwnedButton owned={owned.has(c.id)} onToggle={() => toggle(c.id)} />
+            <WishlistButton card={c} />
           </div>
         ))}
       </div>
