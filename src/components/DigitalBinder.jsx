@@ -51,8 +51,16 @@ export default function DigitalBinder({ cards }) {
   }, [cards, setCatalog])
 
   const activeSet = sets.find((set) => set.id === openedSetId) ?? null
-  const pageCount = Math.max(1, Math.ceil((activeSet?.cards.length ?? 0) / PAGE_SIZE))
-  const pageCards = activeSet?.cards.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE) ?? []
+  const fullSetCards = useMemo(() => {
+    if (!activeSet) return []
+    const listed = setCatalog.get(activeSet.id)?.cards ?? activeSet.cards
+    return [...listed].sort((a, b) => String(a.number).localeCompare(String(b.number), undefined, { numeric: true }))
+  }, [activeSet, setCatalog])
+  const ownedById = useMemo(() => new Map((activeSet?.cards ?? []).map((card) => [card.id, card])), [activeSet])
+  const pageCount = Math.max(1, Math.ceil(fullSetCards.length / PAGE_SIZE))
+  const pageCards = fullSetCards.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE)
+
+  const totalForSet = (set) => setCatalog.get(set.id)?.cards.length ?? set.cards[0]?.setTotal ?? set.cards.length
 
   return (
     <section className="digital-binder">
@@ -82,7 +90,7 @@ export default function DigitalBinder({ cards }) {
                     {set.logo && <SetLogo set={set} className="binder-set-logo-image" fallback={null} />}
                   </span>
                 <strong className="binder-cover-title">{set.name}</strong>
-                <span className="binder-cover-count">{set.cards.length} card{set.cards.length === 1 ? '' : 's'} inside</span>
+                <span className="binder-cover-count">{set.cards.length} / {totalForSet(set)} cards collected</span>
                 <span className="binder-cover-open">Open binder <span aria-hidden="true">→</span></span>
               </span>
             </button>
@@ -104,20 +112,26 @@ export default function DigitalBinder({ cards }) {
           <div className="binder-set-label">
             <span>SET</span>
             <strong>{activeSet.name}</strong>
-            <small>{activeSet.cards.length} card{activeSet.cards.length === 1 ? '' : 's'} owned</small>
+            <small>{activeSet.cards.length} / {fullSetCards.length} cards collected</small>
           </div>
 
           <div className="binder-spread" aria-label={`${activeSet.name}, page ${page + 1}`}>
             {Array.from({ length: PAGE_SIZE }, (_, index) => {
-              const card = pageCards[index]
+              const entry = pageCards[index]
+              const card = entry ? ownedById.get(entry.id) : null
               return (
-                <div className={`binder-pocket ${card ? 'filled' : ''}`} key={card?.id ?? `empty-${index}`}>
+                <div className={`binder-pocket ${card ? 'filled' : entry ? 'missing' : ''}`} key={entry?.id ?? `empty-${index}`}>
                   {card ? (
                     <>
                       <CardImage card={card} className="binder-card-image" links={false} onClick={() => setZoomed(card)} />
                       <span className="binder-card-name" title={card.name}>{card.name}</span>
                       <small className="binder-card-number">{card.number}{card.setTotal ? `/${card.setTotal}` : ''}</small>
                       <button type="button" className="binder-card-remove" onClick={() => toggleOwned(card.id)}>Remove from I Have It</button>
+                    </>
+                  ) : entry ? (
+                    <>
+                      <span className="binder-missing-number">{entry.number}</span>
+                      <span className="binder-missing-label">Missing card</span>
                     </>
                   ) : <span className="binder-empty-pocket">Empty pocket</span>}
                 </div>

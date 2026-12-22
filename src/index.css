@@ -1783,6 +1783,9 @@ a.set-link:hover { color: var(--red); text-decoration-color: currentColor; }
 .binder-card-name { width: 100%; overflow: hidden; color: var(--ink); font-size: 12px; font-weight: 700; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
 .binder-card-remove { padding: 2px 8px; border: 0; background: transparent; color: var(--red-dark); font: inherit; font-size: 11px; cursor: pointer; }
 .binder-empty-pocket, .binder-missing { color: var(--ink-soft); font-size: 12px; text-align: center; }
+.binder-pocket.missing { justify-content: center; border-style: dashed; border-color: #b9b5aa; background: repeating-linear-gradient(135deg, rgba(255,255,255,.68) 0 9px, rgba(238,235,226,.78) 9px 18px); }
+.binder-missing-number { display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid #c8c5bb; border-radius: 50%; background: rgba(255,255,255,.82); color: var(--ink-soft); font-family: var(--display); font-size: 14px; font-weight: 800; }
+.binder-missing-label { color: var(--ink-soft); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
 .binder-add-cards { margin-top: 24px; }
 .binder-add-cards h3 { margin-bottom: 8px; }
 .binder-add-cards > input { width: min(100%, 450px); }
