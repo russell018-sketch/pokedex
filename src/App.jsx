@@ -1,5 +1,6 @@
 import { Routes, Route, Link, NavLink } from 'react-router-dom'
 import Pokedex from './pages/Pokedex.jsx'
+import Legendary from './pages/Legendary.jsx'
 import PokemonDetail from './pages/PokemonDetail.jsx'
 import Cards from './pages/Cards.jsx'
 import CardDetail from './pages/CardDetail.jsx'
@@ -22,6 +23,7 @@ export default function App() {
         <Link to="/" className="logo">Master Set Tracker</Link>
         <nav className="nav">
           <NavLink to="/" end>Pokémon</NavLink>
+          <NavLink to="/legendary">Legendary</NavLink>
           <NavLink to="/cards">Trainers &amp; Energy</NavLink>
           <NavLink to="/sets">Sets</NavLink>
           <NavLink to="/decks">Deck Builder</NavLink>
@@ -35,6 +37,7 @@ export default function App() {
       <main className="container">
         <Routes>
           <Route path="/" element={<Pokedex />} />
+          <Route path="/legendary" element={<Legendary />} />
           <Route path="/pokemon/:name" element={<PokemonDetail />} />
           <Route path="/cards" element={<Cards />} />
           <Route path="/cards/:kind/:name" element={<CardDetail />} />

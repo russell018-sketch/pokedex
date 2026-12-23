@@ -41,8 +41,8 @@ code { font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; }
 /* ---------- Header ---------- */
 .header {
   position: sticky; top: 0; z-index: 100;
-  display: flex; align-items: center; gap: 28px; flex-wrap: wrap;
-  padding: 12px max(24px, calc((100vw - 1180px) / 2));
+  display: flex; align-items: center; justify-content: space-between; gap: 28px; flex-wrap: wrap;
+  padding: 12px 24px;
   background: var(--ink);
   border-bottom: 4px solid var(--red);
 }
@@ -55,7 +55,7 @@ code { font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; }
   content: ''; width: 28px; height: 28px; border-radius: 7px; flex: none;
   background: url('/favicon.svg') center / contain no-repeat;
 }
-.nav { display: flex; gap: 4px; flex-wrap: wrap; }
+.nav { display: flex; justify-content: flex-end; gap: 4px; flex-wrap: wrap; }
 .nav a {
   color: rgba(255, 255, 255, .72); font-weight: 600; padding: 7px 12px; border-radius: 999px;
   transition: background .15s, color .15s;
