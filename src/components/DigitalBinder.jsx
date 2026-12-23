@@ -27,7 +27,7 @@ export default function DigitalBinder({ cards }) {
     Promise.all(setIds.map((id) => getSet(id).catch(() => null)))
       .then((sets) => {
         if (!active) return
-        setSetCatalog(new Map(sets.filter(Boolean).map((set) => [set.id, set])))
+        setSetCatalog(new Map(setIds.map((id, index) => [id, sets[index]])))
       })
     return () => { active = false }
   }, [setIds])
@@ -53,14 +53,14 @@ export default function DigitalBinder({ cards }) {
   const activeSet = sets.find((set) => set.id === openedSetId) ?? null
   const fullSetCards = useMemo(() => {
     if (!activeSet) return []
-    const listed = setCatalog.get(activeSet.id)?.cards ?? activeSet.cards
+    const listed = setCatalog.get(activeSet.id)?.cards ?? []
     return [...listed].sort((a, b) => String(a.number).localeCompare(String(b.number), undefined, { numeric: true }))
   }, [activeSet, setCatalog])
   const ownedById = useMemo(() => new Map((activeSet?.cards ?? []).map((card) => [card.id, card])), [activeSet])
   const pageCount = Math.max(1, Math.ceil(fullSetCards.length / PAGE_SIZE))
   const pageCards = fullSetCards.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE)
 
-  const totalForSet = (set) => setCatalog.get(set.id)?.cards.length ?? set.cards[0]?.setTotal ?? set.cards.length
+  const totalForSet = (set) => setCatalog.get(set.id)?.cardCount?.total ?? setCatalog.get(set.id)?.cards.length ?? set.cards[0]?.setTotal ?? set.cards.length
 
   return (
     <section className="digital-binder">
@@ -100,6 +100,13 @@ export default function DigitalBinder({ cards }) {
         <>
           <button type="button" className="binder-back-to-covers" onClick={() => { setOpenedSetId(null); setPage(0) }}>← All binders</button>
 
+          {!setCatalog.has(activeSet.id) ? (
+            <p className="binder-empty">Loading the complete set list…</p>
+          ) : fullSetCards.length === 0 ? (
+            <p className="binder-empty">Could not load the full set list. Please try again.</p>
+          ) : (
+            <>
+
           <div className="binder-page-heading">
             <h3>{activeSet.name}</h3>
             <div className="binder-page-nav">
@@ -138,6 +145,8 @@ export default function DigitalBinder({ cards }) {
               )
             })}
           </div>
+            </>
+          )}
         </>
       )}
       <CardViewer card={zoomed} onClose={() => setZoomed(null)} />

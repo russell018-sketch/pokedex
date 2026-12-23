@@ -175,6 +175,7 @@ button.badge:disabled { cursor: default; }
 .tcg-card.is-removed { opacity: .45; }
 .tcg-card img { width: 100%; border-radius: 7px; aspect-ratio: 63 / 88; object-fit: contain; display: block; margin-bottom: 6px; }
 .tcg-name { font-weight: 700; line-height: 1.3; }
+.tcg-variant { align-self: flex-start; margin: 2px 0; padding: 3px 8px; border-radius: 999px; background: #e8edf8; color: var(--ink); font-size: 12px; font-weight: 700; }
 .tcg-set, .tcg-date { font-size: 13px; color: var(--ink-soft); }
 .tcg-set code, .missing code {
   font-size: 12px; background: var(--page); padding: 1px 6px; border-radius: 5px; user-select: all; color: var(--ink);

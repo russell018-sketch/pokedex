@@ -9,6 +9,35 @@ import OwnedButton from '../components/OwnedButton.jsx'
 import WishlistButton from '../components/WishlistButton.jsx'
 import useListParams from '../hooks/useListParams.js'
 
+const variantText = (value) => String(value ?? '').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[-_]/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase())
+
+function variantLabel(variant) {
+  const type = String(variant.type ?? 'normal').toLowerCase()
+  const stamps = (Array.isArray(variant.stamp) ? variant.stamp : variant.stamp ? [variant.stamp] : [])
+  const foil = String(variant.foil ?? '').toLowerCase()
+  const patternNames = {
+    masterball: 'Master Ball', pokeball: 'Poké Ball', greatball: 'Great Ball', ultraball: 'Ultra Ball',
+    cosmos: 'Cosmos', galaxy: 'Galaxy', starlight: 'Starlight', mirror: 'Mirror', 'cracked-ice': 'Cracked Ice',
+  }
+  if (stamps.some((stamp) => /symbol|set[- ]?(logo|icon)/i.test(stamp)) || String(variant.subtype ?? '').toLowerCase() === 'symbol') return 'Symbol Holo'
+  const finish = ({
+    reverse: 'Reverse Holo', holo: 'Holo Foil', normal: 'Normal', firstedition: 'First Edition',
+    wpromo: 'W Promo', prerelease: 'Pre-release', jumbo: 'Jumbo',
+  })[type] ?? variantText(variant.type)
+  const pattern = patternNames[foil] ?? (foil ? variantText(foil) : '')
+  const stamp = stamps.map(variantText).join(' ')
+  if (pattern === 'Master Ball') return `Master Ball ${finish}`
+  if (pattern === 'Poké Ball' || pattern === 'Great Ball' || pattern === 'Ultra Ball') return `${pattern} ${finish}`
+  if (pattern) return `${finish} · ${pattern}`
+  if (stamp) return `${stamp} · ${finish}`
+  return finish
+}
+
+function variantKey(variant) {
+  return [variant.type ?? 'normal', variant.subtype ?? '', ...(Array.isArray(variant.stamp) ? [...variant.stamp].sort() : [variant.stamp ?? '']), variant.foil ?? '', variant.size ?? '']
+    .join('|').toLowerCase().replace(/[^a-z0-9|]+/g, '-')
+}
+
 // Every card in one set, in number order, with rarity badges and your progress
 export default function SetDetail() {
   const { setId } = useParams()
@@ -39,7 +68,20 @@ function SetPage({ setId }) {
   }, [setId])
 
   const cards = useMemo(
-    () => (set?.cards ?? []).map((c) => ({ ...c, group: rarities?.get(c.id) ?? 'OTHER' })),
+    () => (set?.cards ?? []).flatMap((c) => {
+      const variants = c.variants?.length ? c.variants : [{ type: 'normal' }]
+      const unique = [...new Map(variants.map((variant) => [variantKey(variant), variant])).values()]
+      return unique.map((variant) => {
+        const key = variantKey(variant)
+        const isNormal = String(variant.type ?? 'normal').toLowerCase() === 'normal' && !variant.foil && !variant.stamp
+        return {
+          ...c,
+          entryId: isNormal ? c.id : `${c.id}::variant:${key}`,
+          variantLabel: variantLabel(variant),
+          group: rarities?.get(c.id) ?? 'OTHER',
+        }
+      })
+    }),
     [set, rarities]
   )
   const groups = SET_GROUPS.map((g) => ({ ...g, count: cards.filter((c) => c.group === g.key).length }))
@@ -75,8 +117,8 @@ function SetPage({ setId }) {
         <div>
           <h1>{set.name}</h1>
           <p className="set-meta">
-            {set.serie?.name}{set.releaseDate ? ` · Released ${set.releaseDate}` : ''} · {cards.length} cards
-            {official && cards.length > official ? ` (${official} + ${cards.length - official} secret)` : ''}
+            {set.serie?.name}{set.releaseDate ? ` · Released ${set.releaseDate}` : ''} · {set.cards.length} cards · {cards.length} collectible versions
+            {official && set.cards.length > official ? ` (${official} + ${set.cards.length - official} secret)` : ''}
           </p>
         </div>
       </div>
@@ -103,13 +145,14 @@ function SetPage({ setId }) {
 
       <div className="tcg-grid">
         {shown.map((c) => (
-          <div key={c.id} className={`tcg-card ${owned.has(c.id) ? 'is-owned' : ''}`}>
+          <div key={c.entryId} className={`tcg-card ${owned.has(c.entryId) ? 'is-owned' : ''}`}>
             <CardImage card={c} onClick={() => setZoomed(c)} />
             <button type="button" className="tcg-name name-btn" onClick={() => setZoomed(c)} title="Show card details">{c.name}</button>
+            <span className="tcg-variant">{c.variantLabel}</span>
             <span className="tcg-set">
               #{c.number}{official ? `/${official}` : ''}{groupShort(c.group) ? ` · ${groupShort(c.group)}` : ''}
             </span>
-            <OwnedButton owned={owned.has(c.id)} onToggle={() => toggle(c.id)} />
+            <OwnedButton owned={owned.has(c.entryId)} onToggle={() => toggle(c.entryId)} />
             <WishlistButton card={c} />
           </div>
         ))}
