@@ -1,4 +1,5 @@
-import { Routes, Route, Link, NavLink } from 'react-router-dom'
+import { useEffect, useLayoutEffect, useState } from 'react'
+import { Routes, Route, Link, NavLink, useLocation } from 'react-router-dom'
 import Pokedex from './pages/Pokedex.jsx'
 import Legendary from './pages/Legendary.jsx'
 import PokemonDetail from './pages/PokemonDetail.jsx'
@@ -14,14 +15,57 @@ import DeckBuilder from './pages/DeckBuilder.jsx'
 import Wishlist from './pages/Wishlist.jsx'
 import { useOwned } from './owned.js'
 
+const THEME_KEY = 'master-set-theme'
+
+function savedTheme() {
+  try {
+    const theme = localStorage.getItem(THEME_KEY)
+    if (theme === 'light' || theme === 'dark') return theme
+  } catch { /* storage may be unavailable */ }
+  return null
+}
+
+function preferredTheme() {
+  return savedTheme() ?? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+}
+
 export default function App() {
   const [owned] = useOwned()
+  const [theme, setTheme] = useState(preferredTheme)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const { pathname } = useLocation()
+
+  useLayoutEffect(() => {
+    document.documentElement.dataset.theme = theme
+  }, [theme])
+
+  useEffect(() => { setMenuOpen(false) }, [pathname])
+
+  useEffect(() => {
+    const closeOnEscape = (event) => { if (event.key === 'Escape') setMenuOpen(false) }
+    window.addEventListener('keydown', closeOnEscape)
+    return () => window.removeEventListener('keydown', closeOnEscape)
+  }, [])
+
+  const toggleTheme = () => {
+    const next = theme === 'dark' ? 'light' : 'dark'
+    setTheme(next)
+    try { localStorage.setItem(THEME_KEY, next) } catch { /* storage may be unavailable */ }
+  }
 
   return (
     <>
       <header className="header">
         <Link to="/" className="logo">Master Set Tracker</Link>
-        <nav className="nav">
+        <div className="header-actions">
+          <button type="button" className="theme-toggle" onClick={toggleTheme} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`} title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}>
+            <span aria-hidden="true">{theme === 'dark' ? '☀' : '☾'}</span>
+          </button>
+          <button type="button" className="menu-toggle" aria-expanded={menuOpen} aria-controls="main-navigation" onClick={() => setMenuOpen(!menuOpen)}>
+            {menuOpen ? 'Close' : 'Menu'}
+          </button>
+        </div>
+        <nav id="main-navigation" className={`nav ${menuOpen ? 'is-open' : ''}`} aria-label="Main navigation" onClick={(event) => { if (event.target.closest('a')) setMenuOpen(false) }}>
           <NavLink to="/" end>Pokémon</NavLink>
           <NavLink to="/legendary">Legendary</NavLink>
           <NavLink to="/cards">Trainers &amp; Energy</NavLink>
