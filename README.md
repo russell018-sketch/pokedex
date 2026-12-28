@@ -47,7 +47,11 @@ Place the image in `src/card-pictures/` and name it with the card ID shown in th
 ## Project layout
 
 - `src/App.jsx` — app shell, navigation, routes, and theme
-- `src/api.js` — PokéAPI and TCGdex requests, caching, and card shaping
+- `src/api.js` — stable re-export surface for the API modules
+- `src/api/cache.js` — shared in-memory and browser Cache Storage request cache
+- `src/api/pokemon.js` — PokéAPI requests and Pokémon helpers
+- `src/api/tcg-cards.js` — TCGdex card queries, rarity groups, and card shaping
+- `src/api/tcg-sets.js` — TCGdex set and series queries
 - `src/owned.js` — owned-card state and collection backup import/export
 - `src/pages/` — page components, including Pokédex, cards, sets, wishlist, collection, and deck builder
 - `src/components/` — shared card, binder, viewer, and navigation components
