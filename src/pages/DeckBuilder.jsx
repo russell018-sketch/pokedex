@@ -142,6 +142,7 @@ export default function DeckBuilder() {
   const [decks, setDecks] = useState(loadDecks)
   const [selectedId, setSelectedId] = useState(() => loadDecks()[0]?.id ?? null)
   const [deckName, setDeckName] = useState('')
+  const [showPresets, setShowPresets] = useState(false)
   const [search, setSearch] = useState('')
   const [error, setError] = useState('')
   const [backupMessage, setBackupMessage] = useState('')
@@ -556,6 +557,15 @@ export default function DeckBuilder() {
         >
           Create empty deck
         </button>
+        <button
+          type="button"
+          className="deck-tab"
+          aria-expanded={showPresets}
+          aria-controls="deck-presets"
+          onClick={() => setShowPresets((show) => !show)}
+        >
+          {showPresets ? 'Hide recommendations' : 'Recommendations'}
+        </button>
       </form>
 
       {error && (
@@ -564,7 +574,7 @@ export default function DeckBuilder() {
         </p>
       )}
 
-      <section className="deck-presets">
+      {showPresets && <section className="deck-presets" id="deck-presets">
         <h2>Competitive deck recommendations</h2>
         <p>
           Tournament decklists from the December 3, 2026 Las Vegas Regional.
@@ -593,7 +603,7 @@ export default function DeckBuilder() {
             </article>
           ))}
         </div>
-      </section>
+      </section>}
 
       {decks.length > 0 && (
         <div className="deck-tabs" aria-label="Your decks">
