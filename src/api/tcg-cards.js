@@ -5,6 +5,7 @@ import { customPicture } from '../customPictures.js'
 import { standardRegulationMarkFilter } from '../standard.js'
 import { getSpecies } from './pokemon.js'
 import { mergePokemonCardFallback } from '../pokemonCardLookup.js'
+import { rarityQueryPlans } from '../rarityQueries.js'
 
 const TCGDEX = 'https://api.tcgdex.net/v2/en'
 // Chase-card rarity groups shown on the detail page.
@@ -27,7 +28,6 @@ export const RARITY_GROUPS = [
       'Pikachu Rare', 'Futuristic Rare', 'RGB Rare', 'Classic Collection'],
   },
 ]
-const ALL_RARITIES = RARITY_GROUPS.flatMap((g) => g.rarities)
 const groupOf = (rarity, groups = RARITY_GROUPS) => groups.find((g) => g.rarities.includes(rarity))?.key ?? null
 
 // Normal (non-chase) rarities, each with its own badge
@@ -80,6 +80,20 @@ async function raritiesFor(query, rarities) {
   return byId
 }
 
+// Pokémon pages need only the badge group, so query all rarities in each group at once.
+async function groupedRaritiesFor(query, groups) {
+  const plans = rarityQueryPlans(groups)
+  const results = await Promise.all(plans.map(async (plan) => ({
+    plan,
+    cards: await getJSON(`${TCGDEX}/cards?${query}&rarity=${plan.filter}`),
+  })))
+  const byId = new Map()
+  for (const { plan, cards } of results) {
+    for (const card of cards) byId.set(card.id, { group: plan.key, rarity: plan.label })
+  }
+  return byId
+}
+
 // Set names and card totals, by set id
 async function getSetInfo() {
   const sets = await getJSON(`${TCGDEX}/sets`)
@@ -87,7 +101,7 @@ async function getSetInfo() {
 }
 
 // Card from a list result (id, localId, name, image) + what we know about its set and rarity
-function fromList(c, rarity, sets, groups) {
+function fromList(c, rarity, sets, groups, groupOverride = null) {
   const set = sets.get(setIdOf(c.id))
   return {
     id: c.id,
@@ -96,7 +110,7 @@ function fromList(c, rarity, sets, groups) {
     setName: set?.name ?? setIdOf(c.id),
     setTotal: set?.cardCount?.official ?? '',
     rarity,
-    group: groupOf(rarity, groups),
+    group: groupOverride ?? groupOf(rarity, groups),
     image: customPicture(c.id) ?? (c.image ? `${c.image}/low.webp` : backupImage(c.id)),
     imageLarge: customPicture(c.id) ?? (c.image ? `${c.image}/high.webp` : backupImage(c.id, true)),
   }
@@ -115,7 +129,7 @@ export async function getChaseCards(dexNumber) {
         return getJSON(`${TCGDEX}/cards?name=${encodeURIComponent(englishName)}`)
       })
       .catch(() => []),
-    raritiesFor(query, [...ALL_RARITIES, 'Promo']),
+    groupedRaritiesFor(query, POKEMON_GROUPS),
     getSetInfo(),
     getPromoSetIds(),
   ])
@@ -123,10 +137,10 @@ export async function getChaseCards(dexNumber) {
   const cards = all
     .filter((c) => !isPocket(c.id))
     .map((c) => {
-      const rarity = rarityOf.get(c.id)
+      const rarityInfo = rarityOf.get(c.id)
       // Older promo sets often don't say "Promo" as the rarity, so every card from a promo set counts
-      if (promoSets.has(setIdOf(c.id))) return { ...fromList(c, rarity ?? 'Promo', sets, POKEMON_GROUPS), group: 'PR' }
-      return rarity ? fromList(c, rarity, sets, POKEMON_GROUPS) : null
+      if (promoSets.has(setIdOf(c.id))) return { ...fromList(c, rarityInfo?.rarity ?? 'Promo', sets, POKEMON_GROUPS, 'PR'), group: 'PR' }
+      return rarityInfo ? fromList(c, rarityInfo.rarity, sets, POKEMON_GROUPS, rarityInfo.group) : null
     })
     .filter((c) => c && c.group)
 

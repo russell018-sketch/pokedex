@@ -1,0 +1,15 @@
+{
+  "app": "master-set-tracker",
+  "version": 1,
+  "savedAt": "2026-01-01T00:00:00.000Z",
+  "owned": [{ "id": "me06-1", "qty": 2 }],
+  "wishlist": [{
+    "id": "me06-2",
+    "name": "Mega Rayquaza ex",
+    "number": "2",
+    "setName": "Test Set",
+    "image": "",
+    "wanted": 1
+  }],
+  "decks": [{ "id": "test-deck", "name": "Backup Deck", "cards": [] }]
+}

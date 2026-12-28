@@ -6,6 +6,7 @@ import { mergeOwned, normalizeOwned, parseOwnedBackup, totalOwnedCopies } from '
 import { mergePokemonCardFallback } from '../src/pokemonCardLookup.js'
 import { createFullBackup, mergeFullBackup, parseFullBackup } from '../src/fullBackupData.js'
 import { isTcgDexCacheKey } from '../src/api/tcg-cache.js'
+import { rarityQueryPlans } from '../src/rarityQueries.js'
 
 test('legacy owned-card IDs migrate to one copy and quantity backups round-trip', () => {
   assert.deepEqual([...normalizeOwned(['sv01-1', 'sv01-2'])], [['sv01-1', 1], ['sv01-2', 1]])
@@ -68,6 +69,18 @@ test('TCGdex refresh targets API and derived card data caches only', () => {
   assert.equal(isTcgDexCacheKey('chase:384'), true)
   assert.equal(isTcgDexCacheKey('set-rarities:me06'), true)
   assert.equal(isTcgDexCacheKey('https://pokeapi.co/api/v2/pokemon/384'), false)
+})
+
+test('Pokémon rarity queries combine rarities inside each badge group', () => {
+  const groups = [
+    { key: 'IR', title: 'Illustration Rare', rarities: ['Illustration rare'] },
+    { key: 'HOLO', title: 'Holo Rare', rarities: ['Holo Rare', 'Rare Holo V', 'Rare Holo VMAX'] },
+  ]
+  assert.deepEqual(rarityQueryPlans(groups).map((plan) => plan.filter), [
+    'eq:Illustration%20rare',
+    'eq:Holo%20Rare|Rare%20Holo%20V|Rare%20Holo%20VMAX',
+  ])
+  assert.equal(rarityQueryPlans(groups)[1].label, 'Holo Rare')
 })
 
 test('wishlist imports merge by card ID without increasing counts on repeat imports', () => {

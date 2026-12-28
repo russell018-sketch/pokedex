@@ -30,6 +30,13 @@ Run the automated backup parsing and deck validation checks with:
 npm test
 ```
 
+Browser-level smoke tests cover deck creation, collection copy controls, full-backup import, and set loading:
+
+```sh
+npx playwright install chromium
+npm run test:e2e
+```
+
 ## Features
 
 - **Pokémon:** Browse the PokéAPI Pokédex, search by name or number, filter by type, sort, and open Pokémon details.
