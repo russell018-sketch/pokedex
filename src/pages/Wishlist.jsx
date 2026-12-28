@@ -3,8 +3,9 @@ import CardImage from '../components/CardImage.jsx'
 import CardViewer from '../components/CardViewer.jsx'
 import { searchTCGCards } from '../api.js'
 import { loadOwned, saveOwned, useOwned } from '../owned.js'
+import { createBackup, datedFilename, downloadBackup } from '../backupUtils.js'
+import { mergeWishlist, parseWishlistBackup, WISHLIST_BACKUP_APP, WISHLIST_KEY } from '../wishlistData.js'
 
-const WISHLIST_KEY = 'pokedex-wishlist'
 const WISHLIST_EVENT = 'wishlist-change'
 
 function loadWishlist() {
@@ -28,6 +29,7 @@ export default function Wishlist() {
   const [results, setResults] = useState([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [backupMessage, setBackupMessage] = useState('')
   const [zoomed, setZoomed] = useState(null)
 
   useEffect(() => {
@@ -97,10 +99,40 @@ export default function Wishlist() {
 
   const totalWanted = items.reduce((total, item) => total + item.wanted, 0)
 
+  const exportWishlist = () => {
+    downloadBackup(createBackup(WISHLIST_BACKUP_APP, 'items', items), datedFilename('pokedex-wishlist'))
+    setBackupMessage(`Exported ${items.length} wishlist entr${items.length === 1 ? 'y' : 'ies'}.`)
+  }
+
+  const importWishlist = async (event) => {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+    try {
+      const imported = parseWishlistBackup(await file.text())
+      const merged = mergeWishlist(items, imported)
+      setItems(merged)
+      saveWishlist(merged)
+      setBackupMessage(`Imported ${imported.length} entr${imported.length === 1 ? 'y' : 'ies'}; ${merged.length} total.`)
+    } catch (cause) {
+      setBackupMessage(cause.message || 'Could not import that wishlist backup.')
+    }
+  }
+
   return (
     <section className="wishlist-page">
       <h1>Wishlist</h1>
       <p className="count">Save cards you’re looking for and track how many you still want.</p>
+
+      <div className="backup-controls">
+        <button type="button" onClick={exportWishlist} disabled={!items.length}>Export wishlist</button>
+        <label className="backup-file-button">
+          Import wishlist
+          <input type="file" accept="application/json,.json" onChange={importWishlist} />
+        </label>
+        <span>Import merges by card ID.</span>
+      </div>
+      {backupMessage && <p className="backup-message" role="status">{backupMessage}</p>}
 
       <label className="sr-only" htmlFor="wishlist-search">Search Pokémon cards</label>
       <input

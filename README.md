@@ -22,6 +22,14 @@ npm run preview
 
 Vite writes the production site to `dist/`. Deploy that folder to a static host. This is a single-page app, so configure the host to serve `index.html` for application routes on refresh. The included `vercel.json` and `public/_redirects` provide rewrite rules for supported hosts.
 
+## Tests
+
+Run the automated backup parsing and deck validation checks with:
+
+```sh
+npm test
+```
+
 ## Features
 
 - **Pokémon:** Browse the PokéAPI Pokédex, search by name or number, filter by type, sort, and open Pokémon details.
@@ -30,15 +38,15 @@ Vite writes the production site to `dist/`. Deploy that folder to a static host.
 - **Trainers & Energy:** Browse Supporter, Item, Tool, Stadium, Energy, and other Trainer cards. Open a card name to see its printings and rarity groups. Pokémon TCG Pocket cards are excluded.
 - **Sets:** Browse sets by series, open a set to browse its cards, and filter by rarity.
 - **Collection / I Have It:** Mark individual card printings as owned and view them in the collection binder. The collection supports searching and organizing cards by set or rarity, and can be exported to or imported from a JSON backup.
-- **Wishlist:** Search for cards and track how many copies you want.
-- **Deck Builder:** Create and manage decks, add cards, and review deck size and legality checks. Update `src/standard.js` when the Standard season or regulation marks change.
+- **Wishlist:** Search for cards and track how many copies you want. Export and import a JSON backup; imports merge by card ID and keep the larger wanted quantity.
+- **Deck Builder:** Create and manage decks, add cards, and review deck size and legality checks. Export and import deck backups; imports merge by deck ID. Update `src/standard.js` when the Standard season or regulation marks change.
 - **Preferences:** Light and dark themes; list search, filters, and sorting are reflected in the URL.
 
 ## Data and saved information
 
 Pokémon data comes from [PokéAPI](https://pokeapi.co/). Trading card data comes from [TCGdex](https://tcgdex.dev/); card image fallbacks may use the PokéTCG image service. The app fetches this data from the browser and does not require an API key.
 
-Owned cards, wishlist entries, decks, and the selected theme are stored in browser local storage. They are local to that browser profile and are not synced between devices. The collection has JSON export and import; wishlist and deck backup files are not currently provided. API responses are cached in memory and, where supported, in browser Cache Storage for up to a day.
+Owned cards, wishlist entries, decks, and the selected theme are stored in browser local storage. They are local to that browser profile and are not synced between devices. Collection, wishlist, and deck data can be exported to and imported from JSON backup files. API responses are cached in memory and, where supported, in browser Cache Storage for up to a day.
 
 ## Add a custom card image
 

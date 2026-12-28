@@ -4,8 +4,8 @@ import { useOwned } from '../owned.js'
 import CardImage from '../components/CardImage.jsx'
 import CardViewer from '../components/CardViewer.jsx'
 import { isStandardLegal, STANDARD_LABEL, STANDARD_MARKS_LABEL } from '../standard.js'
-
-const DECKS_KEY = 'pokedex-decks'
+import { createBackup, datedFilename, downloadBackup } from '../backupUtils.js'
+import { DECK_BACKUP_APP, DECKS_KEY, mergeDecks, parseDeckBackup, validateDeck } from '../deckData.js'
 const DECK_TARGETS = { Pokemon: 20, Trainer: 25, Energy: 15 }
 const META_DECKS = [
   {
@@ -143,47 +143,6 @@ function countCopiesByName(deck, name, cardById) {
   }, 0)
 }
 
-function validateDeck(deck, cardById) {
-  const issues = []
-  const size = deck.cards.reduce((total, entry) => total + entry.qty, 0)
-
-  if (size !== 60) {
-    issues.push(`Deck has ${size} cards; it must have exactly 60.`)
-  }
-
-  const byName = new Map()
-  let hasBasicPokemon = false
-
-  for (const entry of deck.cards) {
-    const card = cardById.get(entry.id)
-
-    if (!card) {
-      issues.push('Some cards are still loading. Try again in a moment.')
-      continue
-    }
-
-    if (!isStandardLegal(card)) {
-      issues.push(`${card.name} is not confirmed legal in ${STANDARD_LABEL}.`)
-    }
-
-    if (isBasicPokemon(card)) hasBasicPokemon = true
-
-    if (!isBasicEnergy(card)) {
-      byName.set(card.name, (byName.get(card.name) ?? 0) + entry.qty)
-    }
-  }
-
-  for (const [name, qty] of byName) {
-    if (qty > 4) issues.push(`${name} has ${qty} copies; the limit is 4.`)
-  }
-
-  if (!hasBasicPokemon) {
-    issues.push('Add at least one Basic Pokémon.')
-  }
-
-  return issues
-}
-
 export default function DeckBuilder() {
   const [owned] = useOwned()
   const [cards, setCards] = useState([])
@@ -194,6 +153,7 @@ export default function DeckBuilder() {
   const [deckName, setDeckName] = useState('')
   const [search, setSearch] = useState('')
   const [error, setError] = useState('')
+  const [backupMessage, setBackupMessage] = useState('')
   const [zoomed, setZoomed] = useState(null)
 
   useEffect(() => {
@@ -544,12 +504,42 @@ export default function DeckBuilder() {
     setSelectedId(remaining[0]?.id ?? null)
   }
 
+  const exportDecks = () => {
+    downloadBackup(createBackup(DECK_BACKUP_APP, 'decks', decks), datedFilename('pokedex-decks'))
+    setBackupMessage(`Exported ${decks.length} deck${decks.length === 1 ? '' : 's'}.`)
+  }
+
+  const importDecks = async (event) => {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+    try {
+      const imported = parseDeckBackup(await file.text())
+      const merged = mergeDecks(decks, imported)
+      setDecks(merged)
+      if (imported.length) setSelectedId(imported[0].id)
+      setBackupMessage(`Imported ${imported.length} deck${imported.length === 1 ? '' : 's'}; ${merged.length} total.`)
+    } catch (cause) {
+      setBackupMessage(cause.message || 'Could not import that deck backup.')
+    }
+  }
+
   return (
     <section className="deck-builder">
       <h1>Deck Builder</h1>
       <p className="count">
         Build complete 60-card decks for {STANDARD_LABEL}. Legal marks: {STANDARD_MARKS_LABEL}.
       </p>
+
+      <div className="backup-controls">
+        <button type="button" onClick={exportDecks} disabled={!decks.length}>Export decks</button>
+        <label className="backup-file-button">
+          Import decks
+          <input type="file" accept="application/json,.json" onChange={importDecks} />
+        </label>
+        <span>Import merges by deck ID.</span>
+      </div>
+      {backupMessage && <p className="backup-message" role="status">{backupMessage}</p>}
 
       <form className="deck-create" onSubmit={createDeck}>
         <label className="sr-only" htmlFor="new-deck-name">
