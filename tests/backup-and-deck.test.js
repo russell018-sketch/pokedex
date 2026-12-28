@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { parseDeckBackup, mergeDecks, validateDeck } from '../src/deckData.js'
 import { mergeWishlist, parseWishlistBackup } from '../src/wishlistData.js'
 import { mergeOwned, normalizeOwned, parseOwnedBackup, totalOwnedCopies } from '../src/ownedData.js'
+import { mergePokemonCardFallback } from '../src/pokemonCardLookup.js'
 
 test('legacy owned-card IDs migrate to one copy and quantity backups round-trip', () => {
   assert.deepEqual([...normalizeOwned(['sv01-1', 'sv01-2'])], [['sv01-1', 1], ['sv01-2', 1]])
@@ -29,6 +30,17 @@ test('wishlist backup parsing validates and normalizes card entries', () => {
   }])
   assert.throws(() => parseWishlistBackup('{bad json'), /valid JSON backup/)
   assert.throws(() => parseWishlistBackup(JSON.stringify({ app: 'wrong', version: 1, items: [] })), /compatible backup/)
+})
+
+test('Pokémon card fallback adds only missing Pokémon printings', () => {
+  const primary = [{ id: 'old-rayquaza', group: 'SR' }]
+  const fallback = [
+    { id: 'old-rayquaza', category: 'Pokemon', group: 'SR' },
+    { id: 'me06-138', category: 'Pokemon', group: 'SIR' },
+    { id: 'trainer-rayquaza', category: 'Trainer', group: 'UR' },
+    { id: 'unmapped', category: 'Pokemon', group: null },
+  ]
+  assert.deepEqual(mergePokemonCardFallback(primary, fallback).map((card) => card.id), ['old-rayquaza', 'me06-138'])
 })
 
 test('wishlist imports merge by card ID without increasing counts on repeat imports', () => {

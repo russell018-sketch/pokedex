@@ -3,6 +3,8 @@ import { cache, getJSON } from './cache.js'
 // ---------- Pokémon TCG cards (TCGdex: free, no key needed) ----------
 import { customPicture } from '../customPictures.js'
 import { standardRegulationMarkFilter } from '../standard.js'
+import { getSpecies } from './pokemon.js'
+import { mergePokemonCardFallback } from '../pokemonCardLookup.js'
 
 const TCGDEX = 'https://api.tcgdex.net/v2/en'
 // Chase-card rarity groups shown on the detail page.
@@ -105,8 +107,14 @@ export async function getChaseCards(dexNumber) {
   if (cache.has(key)) return cache.get(key)
 
   const query = `dexId=eq:${dexNumber}`
-  const [all, rarityOf, sets, promoSets] = await Promise.all([
+  const [all, nameMatches, rarityOf, sets, promoSets] = await Promise.all([
     getJSON(`${TCGDEX}/cards?${query}`),
+    getSpecies(dexNumber)
+      .then((species) => {
+        const englishName = species.names?.find((entry) => entry.language.name === 'en')?.name ?? species.name
+        return getJSON(`${TCGDEX}/cards?name=${encodeURIComponent(englishName)}`)
+      })
+      .catch(() => []),
     raritiesFor(query, [...ALL_RARITIES, 'Promo']),
     getSetInfo(),
     getPromoSetIds(),
@@ -121,6 +129,15 @@ export async function getChaseCards(dexNumber) {
       return rarity ? fromList(c, rarity, sets, POKEMON_GROUPS) : null
     })
     .filter((c) => c && c.group)
+
+  const dexMatchedIds = new Set(all.map((card) => card.id))
+  const fallbackIds = nameMatches.filter((card) => !dexMatchedIds.has(card.id)).map((card) => card.id)
+  if (fallbackIds.length) {
+    const fallback = await getCardsByIds(fallbackIds)
+    const merged = mergePokemonCardFallback(cards, fallback)
+    cache.set(key, merged)
+    return merged
+  }
 
   cache.set(key, cards)
   return cards
