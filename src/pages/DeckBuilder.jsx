@@ -338,8 +338,13 @@ export default function DeckBuilder() {
 
   const createDeck = (event) => {
     event.preventDefault()
-    const name = deckName.trim()
-    if (!name) return
+    let name = deckName.trim()
+    if (!name) {
+      const existingNames = new Set(decks.map((deck) => deck.name.toLowerCase()))
+      let number = 1
+      while (existingNames.has(`deck ${number}`)) number += 1
+      name = `Deck ${number}`
+    }
 
     const deck = {
       id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
@@ -555,13 +560,12 @@ export default function DeckBuilder() {
           id="new-deck-name"
           value={deckName}
           onChange={(event) => setDeckName(event.target.value)}
-          placeholder="Name your deck…"
+          placeholder="Name your deck (optional)…"
           maxLength={60}
         />
         <button
           type="submit"
           className="deck-tab"
-          disabled={!deckName.trim()}
         >
           Create empty deck
         </button>
