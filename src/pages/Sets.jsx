@@ -20,7 +20,7 @@ export default function Sets() {
   // how many of your cards are in each set ("sv08-167" -> "sv08")
   const ownedPerSet = useMemo(() => {
     const m = new Map()
-    for (const id of owned) {
+    for (const id of owned.keys()) {
       const set = id.slice(0, id.lastIndexOf('-'))
       m.set(set, (m.get(set) ?? 0) + 1)
     }

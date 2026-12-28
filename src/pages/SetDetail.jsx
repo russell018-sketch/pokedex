@@ -51,7 +51,7 @@ function SetPage({ setId }) {
   const [set, setSet] = useState(null)
   const [rarities, setRarities] = useState(null)
   const [error, setError] = useState('')
-  const [owned, toggle] = useOwned()
+  const [owned, , addOwned, removeOwned] = useOwned()
   const [zoomed, setZoomed] = useState(null)
   const closeViewer = useCallback(() => setZoomed(null), [])
 
@@ -152,7 +152,7 @@ function SetPage({ setId }) {
             <span className="tcg-set">
               #{c.number}{official ? `/${official}` : ''}{groupShort(c.group) ? ` · ${groupShort(c.group)}` : ''}
             </span>
-            <OwnedButton owned={owned.has(c.entryId)} onToggle={() => toggle(c.entryId)} />
+            <OwnedButton count={owned.get(c.entryId) ?? 0} onAdd={() => addOwned(c.entryId)} onRemove={() => removeOwned(c.entryId)} />
             <WishlistButton card={c} />
           </div>
         ))}

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import CardImage from '../components/CardImage.jsx'
 import CardViewer from '../components/CardViewer.jsx'
 import { searchTCGCards } from '../api.js'
-import { loadOwned, saveOwned, useOwned } from '../owned.js'
+import { useOwned } from '../owned.js'
 import { createBackup, datedFilename, downloadBackup } from '../backupUtils.js'
 import { mergeWishlist, parseWishlistBackup, WISHLIST_BACKUP_APP, WISHLIST_KEY } from '../wishlistData.js'
 
@@ -23,7 +23,7 @@ function saveWishlist(items) {
 }
 
 export default function Wishlist() {
-  const [owned] = useOwned()
+  const [owned, , addOwned] = useOwned()
   const [items, setItems] = useState(loadWishlist)
   const [query, setQuery] = useState('')
   const [results, setResults] = useState([])
@@ -91,9 +91,7 @@ export default function Wishlist() {
     .filter((item) => item.wanted > 0))
 
   const markAcquired = (item) => {
-    const nextOwned = loadOwned()
-    nextOwned.add(item.id)
-    saveOwned(nextOwned)
+    addOwned(item.id)
     changeWanted(item.id, -1)
   }
 

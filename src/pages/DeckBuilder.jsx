@@ -166,7 +166,7 @@ export default function DeckBuilder() {
       }
     }
 
-    getCardsByIds([...owned])
+    getCardsByIds([...owned.keys()])
       .then((result) => {
         if (active) setCards(result)
       })
@@ -218,6 +218,12 @@ export default function DeckBuilder() {
     () => new Map([...catalogCards, ...cards].map((card) => [card.id, card])),
     [cards, catalogCards]
   )
+
+  const ownedByName = useMemo(() => {
+    const totals = new Map()
+    for (const card of cards) totals.set(card.name, (totals.get(card.name) ?? 0) + (owned.get(card.id) ?? 0))
+    return totals
+  }, [cards, owned])
 
   const legalOwnedCards = useMemo(
     () => cards.filter(isStandardLegal),
@@ -421,7 +427,7 @@ export default function DeckBuilder() {
     const uniqueCandidates = (category) => {
       const candidates = pool
         .filter((card) => card.category === category)
-        .sort((a, b) => Number(owned.has(b.id)) - Number(owned.has(a.id)))
+        .sort((a, b) => (owned.get(b.id) ?? 0) - (owned.get(a.id) ?? 0))
 
       const foundNames = new Set()
 
@@ -673,7 +679,8 @@ export default function DeckBuilder() {
                     const card = cardById.get(entry.id)
                     if (!card) return null
 
-                    const ownedCopy = owned.has(card.id)
+                    const ownedCopies = ownedByName.get(card.name) ?? 0
+                    const additionalNeeded = Math.max(0, entry.qty - ownedCopies)
 
                     return (
                       <li key={entry.id}>
@@ -688,7 +695,7 @@ export default function DeckBuilder() {
                           <small>
                             {card.setName} · {card.number} · Mark{' '}
                             {card.regulationMark || '—'}
-                            {ownedCopy ? '' : ' · Not owned'}
+                            {` · ${ownedCopies} owned`}{additionalNeeded ? ` · Need ${additionalNeeded} more` : ''}
                           </small>
                         </span>
                         <button
@@ -770,7 +777,7 @@ export default function DeckBuilder() {
                         <span>
                           {card.name}
                           <small>
-                            {card.setName} · Mark {card.regulationMark || '—'}
+                            {card.setName} · Mark {card.regulationMark || '—'} · {owned.get(card.id) ?? 0} owned
                           </small>
                         </span>
                         <button

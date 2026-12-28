@@ -2,6 +2,21 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { parseDeckBackup, mergeDecks, validateDeck } from '../src/deckData.js'
 import { mergeWishlist, parseWishlistBackup } from '../src/wishlistData.js'
+import { mergeOwned, normalizeOwned, parseOwnedBackup, totalOwnedCopies } from '../src/ownedData.js'
+
+test('legacy owned-card IDs migrate to one copy and quantity backups round-trip', () => {
+  assert.deepEqual([...normalizeOwned(['sv01-1', 'sv01-2'])], [['sv01-1', 1], ['sv01-2', 1]])
+  const text = JSON.stringify({
+    app: 'pokedex-card-collection',
+    version: 2,
+    cards: [{ id: 'sv01-1', qty: 3 }, { id: 'sv01-2', qty: 2 }],
+  })
+  const imported = parseOwnedBackup(text)
+  const merged = mergeOwned(new Map([['sv01-1', 1], ['sv02-1', 4]]), imported)
+  assert.deepEqual([...merged], [['sv01-1', 3], ['sv02-1', 4], ['sv01-2', 2]])
+  assert.equal(totalOwnedCopies(merged), 9)
+  assert.deepEqual([...parseOwnedBackup(JSON.stringify({ app: 'pokedex-card-collection', version: 1, cards: ['sv01-1'] }))], [['sv01-1', 1]])
+})
 
 test('wishlist backup parsing validates and normalizes card entries', () => {
   const text = JSON.stringify({

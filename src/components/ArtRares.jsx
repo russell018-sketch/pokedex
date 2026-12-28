@@ -16,7 +16,7 @@ export default function ArtRares({
   const key = loadKey ?? dexNumber
   const [cards, setCards] = useState(null)
   const [error, setError] = useState('')
-  const [owned, toggle] = useOwned()
+  const [owned, , addOwned, removeOwned] = useOwned()
   const [zoomed, setZoomed] = useState(null)
   const closeViewer = useCallback(() => setZoomed(null), [])
   const [filter, setFilter] = useState('ALL') // 'ALL' or a group key
@@ -76,7 +76,7 @@ export default function ArtRares({
                   <button type="button" className="tcg-name name-btn" onClick={() => setZoomed(c)} title="Show card details">{c.name}</button>
                   <span className="tcg-set"><Link to={`/sets/${setIdOf(c.id)}`} className="set-link">{c.setName}</Link> · {c.number}{c.setTotal ? `/${c.setTotal}` : ''}</span>
                   {g.rarities.length > 1 && <span className="tcg-set">{c.rarity}</span>}
-                  <OwnedButton owned={owned.has(c.id)} onToggle={() => toggle(c.id)} />
+                  <OwnedButton count={owned.get(c.id) ?? 0} onAdd={() => addOwned(c.id)} onRemove={() => removeOwned(c.id)} />
                   <WishlistButton card={c} />
                 </div>
               ))}

@@ -1,70 +1,92 @@
-// The cards you ticked "I have it" on (saved in this browser only)
+// Owned card quantities are saved in this browser's local storage.
 import { useEffect, useState } from 'react'
+import { mergeOwned, normalizeOwned, OWNED_BACKUP_APP, parseOwnedBackup, totalOwnedCopies } from './ownedData.js'
 
 const KEY = 'owned-cards'
 const EVENT = 'owned-change'
 
 export function loadOwned() {
-  try { return new Set(JSON.parse(localStorage.getItem(KEY)) || []) } catch { return new Set() }
+  let value
+  try {
+    const raw = localStorage.getItem(KEY)
+    if (!raw) return new Map()
+    value = JSON.parse(raw)
+  } catch {
+    return new Map()
+  }
+  const owned = normalizeOwned(value)
+  // Migrate the previous stored string array to ID -> quantity data.
+  if (Array.isArray(value)) {
+    try { localStorage.setItem(KEY, JSON.stringify(Object.fromEntries(owned))) } catch { /* keep the loaded collection in memory */ }
+  }
+  return owned
 }
 
-export function saveOwned(set) {
-  try { localStorage.setItem(KEY, JSON.stringify([...set])) } catch { /* ignore */ }
-  window.dispatchEvent(new Event(EVENT)) // tell the rest of the page (e.g. the header count)
+export function saveOwned(owned) {
+  try { localStorage.setItem(KEY, JSON.stringify(Object.fromEntries(owned))) } catch { /* ignore */ }
+  window.dispatchEvent(new Event(EVENT))
 }
 
 export function toggleOwned(id) {
   const next = loadOwned()
-  next.has(id) ? next.delete(id) : next.add(id)
+  if (next.has(id)) next.delete(id)
+  else next.set(id, 1)
   saveOwned(next)
   return next
 }
 
-// React hook: the owned set, kept up to date everywhere on the page
+export function addOwned(id, amount = 1) {
+  const next = loadOwned()
+  next.set(id, (next.get(id) ?? 0) + amount)
+  saveOwned(next)
+  return next
+}
+
+export function removeOwned(id, amount = 1) {
+  const next = loadOwned()
+  const remaining = (next.get(id) ?? 0) - amount
+  if (remaining > 0) next.set(id, remaining)
+  else next.delete(id)
+  saveOwned(next)
+  return next
+}
+
 export function useOwned() {
   const [owned, setOwned] = useState(loadOwned)
   useEffect(() => {
     const update = () => setOwned(loadOwned())
     window.addEventListener(EVENT, update)
-    window.addEventListener('storage', update) // other browser tabs
+    window.addEventListener('storage', update)
     return () => {
       window.removeEventListener(EVENT, update)
       window.removeEventListener('storage', update)
     }
   }, [])
-  return [owned, (id) => setOwned(toggleOwned(id))]
+  return [owned, (id) => setOwned(toggleOwned(id)), (id) => setOwned(addOwned(id)), (id) => setOwned(removeOwned(id))]
 }
 
-// ---------- Backup: download / load your collection as a small file ----------
-const BACKUP_APP = 'pokedex-card-collection'
-
-// Downloads "pokedex-collection-2026-12-18.json" with the IDs of every card you own
 export function exportOwned() {
-  const cards = [...loadOwned()].sort()
-  const data = { app: BACKUP_APP, version: 1, savedAt: new Date().toISOString(), count: cards.length, cards }
+  const owned = loadOwned()
+  const cards = [...owned].sort(([a], [b]) => a.localeCompare(b)).map(([id, qty]) => ({ id, qty }))
+  const data = { app: OWNED_BACKUP_APP, version: 2, savedAt: new Date().toISOString(), count: totalOwnedCopies(owned), cards }
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
   const url = URL.createObjectURL(blob)
-  const a = Object.assign(document.createElement('a'), {
+  const anchor = Object.assign(document.createElement('a'), {
     href: url,
     download: `pokedex-collection-${new Date().toISOString().slice(0, 10)}.json`,
   })
-  document.body.appendChild(a)
-  a.click()
-  a.remove()
+  document.body.appendChild(anchor)
+  anchor.click()
+  anchor.remove()
   setTimeout(() => URL.revokeObjectURL(url), 1000)
-  return cards.length
+  return totalOwnedCopies(owned)
 }
 
-// Loads a backup file and ADDS its cards to what you already have (nothing is deleted)
 export async function importOwned(file) {
-  let data
-  try { data = JSON.parse(await file.text()) } catch { throw new Error('That file is not a collection backup.') }
-  const list = Array.isArray(data) ? data : data?.cards
-  if (!Array.isArray(list)) throw new Error('That file is not a collection backup.')
-  const ids = list.filter((id) => typeof id === 'string' && id.length < 60 && /^[\w.%!?'-]+$/.test(id))
+  const imported = parseOwnedBackup(await file.text())
   const current = loadOwned()
-  const before = current.size
-  ids.forEach((id) => current.add(id))
-  saveOwned(current)
-  return { added: current.size - before, total: current.size }
+  const before = totalOwnedCopies(current)
+  const merged = mergeOwned(current, imported)
+  saveOwned(merged)
+  return { added: totalOwnedCopies(merged) - before, total: totalOwnedCopies(merged), cards: merged.size }
 }

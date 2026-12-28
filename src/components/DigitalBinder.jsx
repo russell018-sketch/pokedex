@@ -15,7 +15,7 @@ function coverTheme(setName, index) {
 }
 
 export default function DigitalBinder({ cards }) {
-  const [, toggleOwned] = useOwned()
+  const [owned, , addOwned, removeOwned] = useOwned()
   const [openedSetId, setOpenedSetId] = useState(null)
   const [page, setPage] = useState(0)
   const [zoomed, setZoomed] = useState(null)
@@ -133,7 +133,11 @@ export default function DigitalBinder({ cards }) {
                       <CardImage card={card} className="binder-card-image" links={false} onClick={() => setZoomed(card)} />
                       <span className="binder-card-name" title={card.name}>{card.name}</span>
                       <small className="binder-card-number">{card.number}{card.setTotal ? `/${card.setTotal}` : ''}</small>
-                      <button type="button" className="binder-card-remove" onClick={() => toggleOwned(card.id)}>Remove from I Have It</button>
+                      <div className="binder-copy-controls" aria-label={`${owned.get(card.id) ?? 0} copies owned`}>
+                        <button type="button" onClick={() => removeOwned(card.id)} aria-label={`Remove one ${card.name}`} disabled={!owned.get(card.id)}>−</button>
+                        <span>{owned.get(card.id) ?? 0} owned</span>
+                        <button type="button" onClick={() => addOwned(card.id)} aria-label={`Add one ${card.name}`}>+</button>
+                      </div>
                     </>
                   ) : entry ? (
                     <>
