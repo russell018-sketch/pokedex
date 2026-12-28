@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useParams, Link, useNavigate, useLocation } from 'react-router-dom'
-import { getSet, getSetRarities, SET_GROUPS } from '../api.js'
+import { getSet, getSetCardVariants, getSetRarities, SET_GROUPS } from '../api.js'
 import CardImage from '../components/CardImage.jsx'
 import SetLogo from '../components/SetLogo.jsx'
 import { useOwned } from '../owned.js'
@@ -49,6 +49,8 @@ function SetPage({ setId }) {
   const navigate = useNavigate()
   const location = useLocation()
   const [set, setSet] = useState(null)
+  const [variantMap, setVariantMap] = useState(null)
+  const [variantsLoading, setVariantsLoading] = useState(true)
   const [rarities, setRarities] = useState(null)
   const [error, setError] = useState('')
   const [owned, , addOwned, removeOwned] = useOwned()
@@ -63,13 +65,22 @@ function SetPage({ setId }) {
   const setSearch = (q) => update({ q })
 
   useEffect(() => {
-    getSet(setId).then(setSet).catch(() => setError('Could not load this set. Try again later.'))
-    getSetRarities(setId).then(setRarities).catch(() => setRarities(new Map()))
+    let active = true
+    setVariantsLoading(true)
+    getSet(setId)
+      .then((result) => { if (active) setSet(result) })
+      .catch(() => { if (active) setError('Could not load this set. Try again later.') })
+    getSetCardVariants(setId)
+      .then((result) => { if (active) setVariantMap(result) })
+      .catch(() => { if (active) setVariantMap(new Map()) })
+      .finally(() => { if (active) setVariantsLoading(false) })
+    getSetRarities(setId).then((result) => { if (active) setRarities(result) }).catch(() => { if (active) setRarities(new Map()) })
+    return () => { active = false }
   }, [setId])
 
   const cards = useMemo(
     () => (set?.cards ?? []).flatMap((c) => {
-      const variants = c.variants?.length ? c.variants : [{ type: 'normal' }]
+      const variants = variantMap?.get(c.id) ?? [{ type: 'normal' }]
       const unique = [...new Map(variants.map((variant) => [variantKey(variant), variant])).values()]
       return unique.map((variant) => {
         const key = variantKey(variant)
@@ -82,7 +93,7 @@ function SetPage({ setId }) {
         }
       })
     }),
-    [set, rarities]
+    [set, rarities, variantMap]
   )
   const groups = SET_GROUPS.map((g) => ({ ...g, count: cards.filter((c) => c.group === g.key).length }))
 
@@ -142,6 +153,7 @@ function SetPage({ setId }) {
         ))}
       </div>
       {!rarities && <p className="tcg-hint">Loading rarities…</p>}
+      {variantsLoading && <p className="tcg-hint">Cards are ready; loading foil and variant details…</p>}
 
       <div className="tcg-grid">
         {shown.map((c) => (

@@ -20,40 +20,43 @@ export async function getSeriesWithSets() {
   return result
 }
 
-// A set's info + card list (id, number, name, picture)
+// Fast set payload for immediately rendering the card list and images.
 export async function getSet(id) {
   const set = await getJSON(`${TCGDEX}/sets/${id}`)
-  // The set endpoint only returns brief card records. Fetch card variant
-  // metadata in small batches so reverse and patterned foils can be tracked.
-  const details = new Map()
+  return {
+    ...set,
+    cards: (set.cards ?? []).map((c) => ({
+      id: c.id,
+      name: c.name,
+      number: c.localId,
+      setName: set.name,
+      image: customPicture(c.id) ?? (c.image ? `${c.image}/low.webp` : ''),
+      imageLarge: customPicture(c.id) ?? (c.image ? `${c.image}/high.webp` : backupImage(c.id, true)),
+    })),
+  }
+}
+
+// Load variant metadata after the basic set list is already visible.
+export async function getSetCardVariants(id) {
+  const set = await getJSON(`${TCGDEX}/sets/${id}`)
   const briefCards = set.cards ?? []
+  const details = new Map()
   const workers = Array.from({ length: Math.min(10, briefCards.length) }, async (_, worker) => {
     for (let index = worker; index < briefCards.length; index += 10) {
       const card = briefCards[index]
-      try { details.set(card.id, await getJSON(`${TCGDEX}/cards/${encodeURIComponent(card.id)}`)) } catch { /* keep this card's basic entry */ }
+      try { details.set(card.id, await getJSON(`${TCGDEX}/cards/${encodeURIComponent(card.id)}`)) } catch { /* use a normal variant for this card */ }
     }
   })
   await Promise.all(workers)
-  return {
-    ...set,
-    cards: briefCards.map((c) => {
-      const detail = details.get(c.id)
-      const variants = detail?.variants ?? {}
-      const detailed = detail?.variants_detailed ?? (Array.isArray(variants) ? variants : null)
-      const availableVariants = detailed?.length
-        ? detailed
-        : ['normal', 'holo', 'reverse', 'firstEdition', 'wPromo', 'preRelease', 'jumbo'].filter((type) => variants[type]).map((type) => ({ type }))
-      return {
-        id: c.id,
-        name: c.name,
-        number: c.localId,
-        setName: set.name,
-        variants: availableVariants.length ? availableVariants : [{ type: 'normal' }],
-        image: customPicture(c.id) ?? (c.image ? `${c.image}/low.webp` : ''),
-        imageLarge: customPicture(c.id) ?? (c.image ? `${c.image}/high.webp` : backupImage(c.id, true)),
-      }
-    }),
-  }
+  return new Map(briefCards.map((card) => {
+    const detail = details.get(card.id)
+    const variants = detail?.variants ?? {}
+    const detailed = detail?.variants_detailed ?? (Array.isArray(variants) ? variants : null)
+    const available = detailed?.length
+      ? detailed
+      : ['normal', 'holo', 'reverse', 'firstEdition', 'wPromo', 'preRelease', 'jumbo'].filter((type) => variants[type]).map((type) => ({ type }))
+    return [card.id, available.length ? available : [{ type: 'normal' }]]
+  }))
 }
 
 // Which rarity group each card of a set is in: one request per group instead of one per card
