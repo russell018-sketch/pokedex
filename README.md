@@ -1,50 +1,55 @@
-# Pokédex (React + Vite)
+# Master Set Tracker
 
-## Run it
-1. Open this folder in VS Code.
-2. Open the terminal (Ctrl + `) and run:
-   npm install
-   npm run dev
-3. Open the link it shows (usually http://localhost:5173).
+A Pokémon Pokédex and Pokémon Trading Card Game collection tracker built with React and Vite. Browse Pokémon and card printings, track cards you own, organize sets, keep a wishlist, and build decks.
 
-## Files
-- src/api.js                    all PokéAPI calls (with caching)
-- src/pages/Pokedex.jsx         list page: search, type filter, "Load more"
-- src/pages/PokemonDetail.jsx   detail page: image, types, description, stats
-- src/components/PokemonCard.jsx  one card in the grid
-- src/index.css                 styles
+## Run locally
 
-## Build for hosting
-npm run build   ->  upload the "dist" folder (Netlify, Vercel, Cloudflare Pages)
-Note: for the /pokemon/:name links to work after refresh, add a redirect
-of all paths to /index.html on your host (Netlify: a "_redirects" file in
-"public" with:  /*  /index.html  200).
+Requirements: Node.js and npm.
 
-## TCG chase cards section
-The detail page shows which chase cards a Pokémon has, using the free TCGdex API
-(https://tcgdex.dev, no key needed), matched by National Pokédex number:
-I.R., S.I.R., H.R. (gold), U.R., S.R., Shiny, and other special rares
-(ACE SPEC, Amazing, Radiant, Prime, LEGEND, LV.X...).
-Edit RARITY_GROUPS in src/api.js to add or remove groups.
-Click a card to see it bigger; tick "I have it" to track your master set
-(saved in your browser).
+```sh
+npm install
+npm run dev
+```
 
-## Trainers & Energy
-The "Trainers & Energy" link in the header lists Supporter, Item, Tool, Stadium
-and Energy cards (one tile per card name). Click a card to see every printing,
-grouped by rarity (the same badges as the Pokémon pages, plus Double Rare, Rare, Uncommon, Common and Promo).
-Pokémon TCG Pocket (phone game) cards are left out.
+Open the local URL printed by Vite, usually `http://localhost:5173`.
 
-## I Have It
-Every card you tick "I have it" on shows up on the "I Have It" page (link in the
-header, with a count). Search, group by set or rarity, click a picture to zoom,
-or click a name to open that Pokémon or card. Saved in this browser only.
+## Build and preview
 
-## Sets
-"Sets" in the header lists every set by series (newest first). Open a set to see
-all its cards in number order, filter by rarity (I.R., S.I.R. ... Rare, Uncommon, Common), and
-track your master-set progress. Set names on cards are clickable everywhere.
+```sh
+npm run build
+npm run preview
+```
 
-## Your own card pictures
-Put a picture in `src/card-pictures/`, named after the card's ID (shown on every
-"No picture yet" box), e.g. `30th-B.jpg`. It is used before TCGdex and the backup.
+Vite writes the production site to `dist/`. Deploy that folder to a static host. This is a single-page app, so configure the host to serve `index.html` for application routes on refresh. The included `vercel.json` and `public/_redirects` provide rewrite rules for supported hosts.
+
+## Features
+
+- **Pokémon:** Browse the PokéAPI Pokédex, search by name or number, filter by type, sort, and open Pokémon details.
+- **Legendary:** Browse the legendary Pokémon list and open their details.
+- **Pokémon card art:** Pokémon detail pages show matching TCG cards by National Pokédex number, grouped into rarity categories. Card images can be opened larger.
+- **Trainers & Energy:** Browse Supporter, Item, Tool, Stadium, Energy, and other Trainer cards. Open a card name to see its printings and rarity groups. Pokémon TCG Pocket cards are excluded.
+- **Sets:** Browse sets by series, open a set to browse its cards, and filter by rarity.
+- **Collection / I Have It:** Mark individual card printings as owned and view them in the collection binder. The collection supports searching and organizing cards by set or rarity, and can be exported to or imported from a JSON backup.
+- **Wishlist:** Search for cards and track how many copies you want.
+- **Deck Builder:** Create and manage decks, add cards, and review deck size and legality checks. Standard legality data and regulation marks need maintenance as the format changes.
+- **Preferences:** Light and dark themes; list search, filters, and sorting are reflected in the URL.
+
+## Data and saved information
+
+Pokémon data comes from [PokéAPI](https://pokeapi.co/). Trading card data comes from [TCGdex](https://tcgdex.dev/); card image fallbacks may use the PokéTCG image service. The app fetches this data from the browser and does not require an API key.
+
+Owned cards, wishlist entries, decks, and the selected theme are stored in browser local storage. They are local to that browser profile and are not synced between devices. The collection has JSON export and import; wishlist and deck backup files are not currently provided. API responses are cached in memory and, where supported, in browser Cache Storage for up to a day.
+
+## Add a custom card image
+
+Place the image in `src/card-pictures/` and name it with the card ID shown in the app, for example `30th-B.jpg`. Supported formats include JPG, PNG, WebP, and AVIF. Custom images take priority over API-provided images and fallbacks. Since these files are bundled by Vite, rebuild and redeploy after adding or changing one.
+
+## Project layout
+
+- `src/App.jsx` — app shell, navigation, routes, and theme
+- `src/api.js` — PokéAPI and TCGdex requests, caching, and card shaping
+- `src/owned.js` — owned-card state and collection backup import/export
+- `src/pages/` — page components, including Pokédex, cards, sets, wishlist, collection, and deck builder
+- `src/components/` — shared card, binder, viewer, and navigation components
+- `src/card-pictures/` — custom card image overrides
+- `src/index.css` — application styles and theme variables
