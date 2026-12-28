@@ -14,6 +14,7 @@ import NotFound from './pages/NotFound.jsx'
 import DeckBuilder from './pages/DeckBuilder.jsx'
 import Wishlist from './pages/Wishlist.jsx'
 import { useOwned } from './owned.js'
+import RefreshCardDataButton from './components/RefreshCardDataButton.jsx'
 
 const THEME_KEY = 'master-set-theme'
 
@@ -103,6 +104,7 @@ export default function App() {
           Card data from <a href="https://tcgdex.dev" target="_blank" rel="noopener noreferrer">TCGdex</a> ·
           Some card photos are from my own collection.
         </p>
+        <p>Card data looks out of date? <RefreshCardDataButton /></p>
         <p>
           A fan project. Not affiliated with, endorsed or sponsored by Nintendo, Game Freak, Creatures or
           The Pokémon Company. Pokémon and all card images are © their respective owners.

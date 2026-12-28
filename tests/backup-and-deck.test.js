@@ -5,6 +5,7 @@ import { mergeWishlist, parseWishlistBackup } from '../src/wishlistData.js'
 import { mergeOwned, normalizeOwned, parseOwnedBackup, totalOwnedCopies } from '../src/ownedData.js'
 import { mergePokemonCardFallback } from '../src/pokemonCardLookup.js'
 import { createFullBackup, mergeFullBackup, parseFullBackup } from '../src/fullBackupData.js'
+import { isTcgDexCacheKey } from '../src/api/tcg-cache.js'
 
 test('legacy owned-card IDs migrate to one copy and quantity backups round-trip', () => {
   assert.deepEqual([...normalizeOwned(['sv01-1', 'sv01-2'])], [['sv01-1', 1], ['sv01-2', 1]])
@@ -60,6 +61,13 @@ test('Pokémon card fallback adds only missing Pokémon printings', () => {
     { id: 'unmapped', category: 'Pokemon', group: null },
   ]
   assert.deepEqual(mergePokemonCardFallback(primary, fallback).map((card) => card.id), ['old-rayquaza', 'me06-138'])
+})
+
+test('TCGdex refresh targets API and derived card data caches only', () => {
+  assert.equal(isTcgDexCacheKey('https://api.tcgdex.net/v2/en/cards?name=Rayquaza'), true)
+  assert.equal(isTcgDexCacheKey('chase:384'), true)
+  assert.equal(isTcgDexCacheKey('set-rarities:me06'), true)
+  assert.equal(isTcgDexCacheKey('https://pokeapi.co/api/v2/pokemon/384'), false)
 })
 
 test('wishlist imports merge by card ID without increasing counts on repeat imports', () => {

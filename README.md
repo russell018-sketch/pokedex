@@ -41,12 +41,13 @@ npm test
 - **Wishlist:** Search for cards and track how many copies you want. Export and import a JSON backup; imports merge by card ID and keep the larger wanted quantity.
 - **Deck Builder:** Create and manage decks, add cards, and review deck size and legality checks. Export and import deck backups; imports merge by deck ID. Update `src/standard.js` when the Standard season or regulation marks change.
 - **Preferences:** Light and dark themes; list search, filters, and sorting are reflected in the URL.
+- **Refresh card data:** Use the footer action to clear cached TCGdex card and set data, then reload the page to fetch it again.
 
 ## Data and saved information
 
 Pokémon data comes from [PokéAPI](https://pokeapi.co/). Trading card data comes from [TCGdex](https://tcgdex.dev/); card image fallbacks may use the PokéTCG image service. The app fetches this data from the browser and does not require an API key.
 
-Owned card quantities, wishlist entries, decks, and the selected theme are stored in browser local storage. They are local to that browser profile and are not synced between devices. Wishlist and deck data have individual backups on their pages; the collection page backs up all three together in one JSON file. Full backup imports merge into the saved data. API responses are cached in memory and, where supported, in browser Cache Storage for up to a day.
+Owned card quantities, wishlist entries, decks, and the selected theme are stored in browser local storage. They are local to that browser profile and are not synced between devices. Wishlist and deck data have individual backups on their pages; the collection page backs up all three together in one JSON file. Full backup imports merge into the saved data. API responses are cached in memory and, where supported, in browser Cache Storage for up to a day; use the footer refresh action to clear TCGdex card and set data.
 
 ## Add a custom card image
 
