@@ -31,7 +31,7 @@ Vite writes the production site to `dist/`. Deploy that folder to a static host.
 - **Sets:** Browse sets by series, open a set to browse its cards, and filter by rarity.
 - **Collection / I Have It:** Mark individual card printings as owned and view them in the collection binder. The collection supports searching and organizing cards by set or rarity, and can be exported to or imported from a JSON backup.
 - **Wishlist:** Search for cards and track how many copies you want.
-- **Deck Builder:** Create and manage decks, add cards, and review deck size and legality checks. Standard legality data and regulation marks need maintenance as the format changes.
+- **Deck Builder:** Create and manage decks, add cards, and review deck size and legality checks. Update `src/standard.js` when the Standard season or regulation marks change.
 - **Preferences:** Light and dark themes; list search, filters, and sorting are reflected in the URL.
 
 ## Data and saved information

@@ -69,6 +69,7 @@ export async function getSpecies(name) {
 
 // ---------- Pokémon TCG cards (TCGdex: free, no key needed) ----------
 import { customPicture } from './customPictures.js'
+import { standardRegulationMarkFilter } from './standard.js'
 
 const TCGDEX = 'https://api.tcgdex.net/v2/en'
 // Chase-card rarity groups shown on the detail page.
@@ -334,7 +335,7 @@ export async function getDeckRecommendationCards() {
   const lists = await Promise.all(
     categories.map((category) =>
       getJSON(
-        `${TCGDEX}/cards?category=eq:${category}&regulationMark=eq:H|I|J`
+        `${TCGDEX}/cards?category=eq:${category}&${standardRegulationMarkFilter()}`
       )
     )
   )

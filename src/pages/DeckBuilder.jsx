@@ -3,9 +3,9 @@ import { getCardsByIds, getDeckRecommendationCards } from '../api.js'
 import { useOwned } from '../owned.js'
 import CardImage from '../components/CardImage.jsx'
 import CardViewer from '../components/CardViewer.jsx'
+import { isStandardLegal, STANDARD_LABEL, STANDARD_MARKS_LABEL } from '../standard.js'
 
 const DECKS_KEY = 'pokedex-decks'
-const STANDARD_MARKS = new Set(['H', 'I', 'J'])
 const DECK_TARGETS = { Pokemon: 20, Trainer: 25, Energy: 15 }
 const META_DECKS = [
   {
@@ -137,10 +137,6 @@ function isBasicPokemon(card) {
   return card.category === 'Pokemon' && card.stage === 'Basic'
 }
 
-function isStandardLegal(card) {
-  return card.legal?.standard === true || STANDARD_MARKS.has(card.regulationMark)
-}
-
 function countCopiesByName(deck, name, cardById) {
   return deck.cards.reduce((total, entry) => {
     return total + (cardById.get(entry.id)?.name === name ? entry.qty : 0)
@@ -167,7 +163,7 @@ function validateDeck(deck, cardById) {
     }
 
     if (!isStandardLegal(card)) {
-      issues.push(`${card.name} is not confirmed legal in 2026 Standard.`)
+      issues.push(`${card.name} is not confirmed legal in ${STANDARD_LABEL}.`)
     }
 
     if (isBasicPokemon(card)) hasBasicPokemon = true
@@ -528,7 +524,7 @@ export default function DeckBuilder() {
       return
     }
 
-    const name = `${deckName.trim() || recipe.name} (2026 Standard)`
+    const name = `${deckName.trim() || recipe.name} (${STANDARD_LABEL})`
     const deck = {
       id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
       name,
@@ -552,7 +548,7 @@ export default function DeckBuilder() {
     <section className="deck-builder">
       <h1>Deck Builder</h1>
       <p className="count">
-        Build complete 60-card decks for 2026 Standard. Legal marks: H, I, and J.
+        Build complete 60-card decks for {STANDARD_LABEL}. Legal marks: {STANDARD_MARKS_LABEL}.
       </p>
 
       <form className="deck-create" onSubmit={createDeck}>
