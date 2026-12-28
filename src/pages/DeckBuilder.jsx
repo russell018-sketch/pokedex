@@ -5,7 +5,7 @@ import CardImage from '../components/CardImage.jsx'
 import CardViewer from '../components/CardViewer.jsx'
 import { isStandardLegal, STANDARD_LABEL, STANDARD_MARKS_LABEL } from '../standard.js'
 import { createBackup, datedFilename, downloadBackup } from '../backupUtils.js'
-import { DECK_BACKUP_APP, DECKS_KEY, mergeDecks, parseDeckBackup, validateDeck } from '../deckData.js'
+import { DECK_BACKUP_APP, loadDecks, mergeDecks, parseDeckBackup, saveDecks, validateDeck } from '../deckData.js'
 const DECK_TARGETS = { Pokemon: 20, Trainer: 25, Energy: 15 }
 const META_DECKS = [
   {
@@ -120,15 +120,6 @@ const DECK_RECIPES = [
   },
 ]
 
-function loadDecks() {
-  try {
-    const value = JSON.parse(localStorage.getItem(DECKS_KEY) || '[]')
-    return Array.isArray(value) ? value : []
-  } catch {
-    return []
-  }
-}
-
 function isBasicEnergy(card) {
   return card.category === 'Energy' && /^Basic .+ Energy$/i.test(card.name)
 }
@@ -203,11 +194,7 @@ export default function DeckBuilder() {
   }, [])
 
   useEffect(() => {
-    try {
-      localStorage.setItem(DECKS_KEY, JSON.stringify(decks))
-    } catch {
-      // Browser storage may be unavailable.
-    }
+    saveDecks(decks)
   }, [decks])
 
   const activeDeck = decks.find((deck) => deck.id === selectedId) ?? null

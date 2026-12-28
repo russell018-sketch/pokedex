@@ -2,6 +2,21 @@ import { parseBackup } from './backupUtils.js'
 
 export const WISHLIST_KEY = 'pokedex-wishlist'
 export const WISHLIST_BACKUP_APP = 'pokedex-card-wishlist'
+export const WISHLIST_EVENT = 'wishlist-change'
+
+export function loadWishlist() {
+  try {
+    const value = JSON.parse(localStorage.getItem(WISHLIST_KEY) || '[]')
+    return validateWishlistItems(value)
+  } catch {
+    return []
+  }
+}
+
+export function saveWishlist(items) {
+  try { localStorage.setItem(WISHLIST_KEY, JSON.stringify(items)) } catch { /* browser storage may be unavailable */ }
+  window.dispatchEvent(new Event(WISHLIST_EVENT))
+}
 
 export function validateWishlistItems(items) {
   if (!Array.isArray(items)) throw new Error('The wishlist backup does not contain a card list.')

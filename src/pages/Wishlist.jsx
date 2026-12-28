@@ -4,23 +4,7 @@ import CardViewer from '../components/CardViewer.jsx'
 import { searchTCGCards } from '../api.js'
 import { useOwned } from '../owned.js'
 import { createBackup, datedFilename, downloadBackup } from '../backupUtils.js'
-import { mergeWishlist, parseWishlistBackup, WISHLIST_BACKUP_APP, WISHLIST_KEY } from '../wishlistData.js'
-
-const WISHLIST_EVENT = 'wishlist-change'
-
-function loadWishlist() {
-  try {
-    const value = JSON.parse(localStorage.getItem(WISHLIST_KEY) || '[]')
-    return Array.isArray(value) ? value : []
-  } catch {
-    return []
-  }
-}
-
-function saveWishlist(items) {
-  try { localStorage.setItem(WISHLIST_KEY, JSON.stringify(items)) } catch { /* browser storage may be unavailable */ }
-  window.dispatchEvent(new Event(WISHLIST_EVENT))
-}
+import { loadWishlist, mergeWishlist, parseWishlistBackup, saveWishlist, WISHLIST_BACKUP_APP, WISHLIST_EVENT } from '../wishlistData.js'
 
 export default function Wishlist() {
   const [owned, , addOwned] = useOwned()

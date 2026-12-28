@@ -4,6 +4,19 @@ import { isStandardLegal, STANDARD_LABEL } from './standard.js'
 export const DECKS_KEY = 'pokedex-decks'
 export const DECK_BACKUP_APP = 'pokedex-card-decks'
 
+export function loadDecks() {
+  try {
+    const value = JSON.parse(localStorage.getItem(DECKS_KEY) || '[]')
+    return validateDecks(value)
+  } catch {
+    return []
+  }
+}
+
+export function saveDecks(decks) {
+  try { localStorage.setItem(DECKS_KEY, JSON.stringify(decks)) } catch { /* browser storage may be unavailable */ }
+}
+
 export function validateDeck(deck, cardById) {
   const issues = []
   const size = deck.cards.reduce((total, entry) => total + entry.qty, 0)

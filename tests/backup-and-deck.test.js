@@ -4,6 +4,7 @@ import { parseDeckBackup, mergeDecks, validateDeck } from '../src/deckData.js'
 import { mergeWishlist, parseWishlistBackup } from '../src/wishlistData.js'
 import { mergeOwned, normalizeOwned, parseOwnedBackup, totalOwnedCopies } from '../src/ownedData.js'
 import { mergePokemonCardFallback } from '../src/pokemonCardLookup.js'
+import { createFullBackup, mergeFullBackup, parseFullBackup } from '../src/fullBackupData.js'
 
 test('legacy owned-card IDs migrate to one copy and quantity backups round-trip', () => {
   assert.deepEqual([...normalizeOwned(['sv01-1', 'sv01-2'])], [['sv01-1', 1], ['sv01-2', 1]])
@@ -17,6 +18,24 @@ test('legacy owned-card IDs migrate to one copy and quantity backups round-trip'
   assert.deepEqual([...merged], [['sv01-1', 3], ['sv02-1', 4], ['sv01-2', 2]])
   assert.equal(totalOwnedCopies(merged), 9)
   assert.deepEqual([...parseOwnedBackup(JSON.stringify({ app: 'pokedex-card-collection', version: 1, cards: ['sv01-1'] }))], [['sv01-1', 1]])
+})
+
+test('full backup round-trips and merges owned cards, wishlist entries, and decks', () => {
+  const backup = createFullBackup({
+    owned: new Map([['sv01-1', 2]]),
+    wishlist: [{ id: 'sv01-2', name: 'Ivysaur', wanted: 1 }],
+    decks: [{ id: 'deck-a', name: 'Starter', cards: [] }],
+  })
+  const imported = parseFullBackup(JSON.stringify(backup))
+  const merged = mergeFullBackup({
+    owned: new Map([['sv01-1', 1], ['sv02-1', 3]]),
+    wishlist: [{ id: 'sv01-2', name: 'Ivysaur', wanted: 2 }],
+    decks: [{ id: 'deck-b', name: 'Other', cards: [] }],
+  }, imported)
+  assert.deepEqual([...merged.owned], [['sv01-1', 2], ['sv02-1', 3]])
+  assert.equal(merged.wishlist[0].wanted, 2)
+  assert.deepEqual(merged.decks.map((deck) => deck.id), ['deck-b', 'deck-a'])
+  assert.throws(() => parseFullBackup(JSON.stringify({ ...backup, decks: 'bad' })), /compatible full backup/)
 })
 
 test('wishlist backup parsing validates and normalizes card entries', () => {
