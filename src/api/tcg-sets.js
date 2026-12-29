@@ -37,18 +37,11 @@ export async function getSet(id) {
 }
 
 // Load variant metadata after the basic set list is already visible.
-export async function getSetCardVariants(id) {
+export async function getSetCardVariants(id, onProgress) {
   const set = await getJSON(`${TCGDEX}/sets/${id}`)
   const briefCards = set.cards ?? []
   const details = new Map()
-  const workers = Array.from({ length: Math.min(10, briefCards.length) }, async (_, worker) => {
-    for (let index = worker; index < briefCards.length; index += 10) {
-      const card = briefCards[index]
-      try { details.set(card.id, await getJSON(`${TCGDEX}/cards/${encodeURIComponent(card.id)}`)) } catch { /* use a normal variant for this card */ }
-    }
-  })
-  await Promise.all(workers)
-  return new Map(briefCards.map((card) => {
+  const buildMap = () => new Map(briefCards.map((card) => {
     const detail = details.get(card.id)
     const variants = detail?.variants ?? {}
     const detailed = detail?.variants_detailed ?? (Array.isArray(variants) ? variants : null)
@@ -56,7 +49,7 @@ export async function getSetCardVariants(id) {
       ? detailed
       : ['normal', 'holo', 'reverse', 'firstEdition', 'wPromo', 'preRelease', 'jumbo'].filter((type) => variants[type]).map((type) => ({ type }))
     return [card.id, {
-      variants: available.length ? available : [{ type: 'normal' }],
+      variants: available?.length ? available : [{ type: 'normal' }],
       category: detail?.category ?? null,
       searchText: [
         detail?.name,
@@ -66,6 +59,17 @@ export async function getSetCardVariants(id) {
       ].filter((value) => typeof value === 'string').join(' ').toLowerCase(),
     }]
   }))
+  const workers = Array.from({ length: Math.min(10, briefCards.length) }, async (_, worker) => {
+    for (let index = worker; index < briefCards.length; index += 10) {
+      const card = briefCards[index]
+      try {
+        details.set(card.id, await getJSON(`${TCGDEX}/cards/${encodeURIComponent(card.id)}`))
+        onProgress?.(buildMap())
+      } catch { /* use a normal variant for this card */ }
+    }
+  })
+  await Promise.all(workers)
+  return buildMap()
 }
 
 // Which rarity group each card of a set is in: one request per group instead of one per card

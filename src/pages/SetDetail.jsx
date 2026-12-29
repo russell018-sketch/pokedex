@@ -73,7 +73,7 @@ function SetPage({ setId }) {
     getSet(setId)
       .then((result) => { if (active) setSet(result) })
       .catch(() => { if (active) setError('Could not load this set. Try again later.') })
-    getSetCardVariants(setId)
+    getSetCardVariants(setId, (progress) => { if (active) setVariantMap(progress) })
       .then((result) => { if (active) setVariantMap(result) })
       .catch(() => { if (active) setVariantMap(new Map()) })
       .finally(() => { if (active) setVariantsLoading(false) })
