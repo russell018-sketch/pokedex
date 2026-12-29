@@ -34,14 +34,6 @@ test.beforeEach(async ({ page }) => {
   await page.route('https://images.pokemontcg.io/**', (route) => route.abort())
 })
 
-test('creates an empty deck when no name is entered', async ({ page }) => {
-  await page.goto('/decks')
-  const createButton = page.getByRole('button', { name: 'Create empty deck' })
-  await expect(createButton).toBeEnabled()
-  await createButton.click()
-  await expect(page.getByRole('heading', { name: 'Deck 1', exact: true })).toBeVisible()
-})
-
 test('full backup import restores owned quantities, wishlist entries, and decks', async ({ page }) => {
   await page.goto('/collection')
   await page.locator('input[type="file"]').setInputFiles(backupFile)

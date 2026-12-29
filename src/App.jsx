@@ -11,7 +11,6 @@ import Sets from './pages/Sets.jsx'
 import SetDetail from './pages/SetDetail.jsx'
 import Missing from './pages/Missing.jsx'
 import NotFound from './pages/NotFound.jsx'
-import DeckBuilder from './pages/DeckBuilder.jsx'
 import Wishlist from './pages/Wishlist.jsx'
 import { useOwned } from './owned.js'
 import RefreshCardDataButton from './components/RefreshCardDataButton.jsx'
@@ -71,7 +70,6 @@ export default function App() {
           <NavLink to="/legendary">Legendary</NavLink>
           <NavLink to="/cards">Trainers &amp; Energy</NavLink>
           <NavLink to="/sets">Sets</NavLink>
-          <NavLink to="/decks">Deck Builder</NavLink>
           <NavLink to="/wishlist">Wishlist</NavLink>
           <NavLink to="/collection">
             I Have It {owned.size > 0 && <span className="nav-count">{owned.size}</span>}
@@ -89,7 +87,6 @@ export default function App() {
           <Route path="/collection" element={<Collection />} />
           <Route path="/sets" element={<Sets />} />
           <Route path="/sets/:setId" element={<SetDetail />} />
-          <Route path="/decks" element={<DeckBuilder />} />
           <Route path="/wishlist" element={<Wishlist />} />
           {import.meta.env.DEV && <Route path="/missing" element={<Missing />} />}
           <Route path="*" element={<NotFound />} />

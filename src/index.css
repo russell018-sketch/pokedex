@@ -1311,6 +1311,7 @@ a.set-link:hover { color: var(--red); text-decoration-color: currentColor; }
   margin-top: 20px !important;
 }
 
+
 @media (max-width: 760px) {
   .deck-columns {
     grid-template-columns: 1fr;
@@ -1876,3 +1877,4 @@ a.set-link:hover { color: var(--red); text-decoration-color: currentColor; }
   .header-actions { gap: 5px; }
   .theme-toggle, .menu-toggle { padding: 5px 9px; }
 }
+
