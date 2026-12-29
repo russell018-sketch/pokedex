@@ -16,9 +16,11 @@ function lookupLinks(card) {
 
 // Card picture: TCGdex first, then the pokemontcg.io backup, then a "No picture yet" box
 // with links to see the card elsewhere. Pass links={false} when the box sits inside another link.
-export default function CardImage({ card, onClick, className = 'zoomable', onResult, links = true }) {
-  const [src, setSrc] = useState(card.image || backupImage(card.id))
+export default function CardImage({ card, onClick, className = 'zoomable', onResult, links = true, fallbacks = [] }) {
+  const [sourceIndex, setSourceIndex] = useState(0)
   const [missing, setMissing] = useState(false)
+  const sources = [...new Set([card.image, ...fallbacks, backupImage(card.id)].filter(Boolean))]
+  const src = sources[sourceIndex] ?? sources[0]
 
   if (missing) {
     return (
@@ -39,8 +41,7 @@ export default function CardImage({ card, onClick, className = 'zoomable', onRes
 
   const giveUp = () => { setMissing(true); onResult?.(card.id, false) }
   const tryNext = () => {
-    const backup = backupImage(card.id)
-    if (src !== backup) setSrc(backup)
+    if (sourceIndex + 1 < sources.length) setSourceIndex((index) => index + 1)
     else giveUp()
   }
 
@@ -48,7 +49,7 @@ export default function CardImage({ card, onClick, className = 'zoomable', onRes
     <img
       src={src}
       alt={`${card.name} ${card.setName ?? ''} ${card.number ?? ''}`}
-      loading="lazy"
+      loading={onClick ? 'lazy' : 'eager'}
       className={className}
       title={onClick ? 'Click to enlarge' : undefined}
       onClick={onClick}

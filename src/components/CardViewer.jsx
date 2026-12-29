@@ -66,7 +66,7 @@ export default function CardViewer({ card, onClose }) {
         </header>
         <div className="cv-content">
           <div className="cv-image">
-            <CardImage key={card.id} card={{ ...card, image: card.imageLarge || card.image }} className="" />
+            <CardImage key={card.id} card={{ ...card, image: card.imageLarge || card.image }} fallbacks={[card.image]} className="" />
           </div>
 
           <div className="cv-info">
