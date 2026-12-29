@@ -96,7 +96,7 @@ export default function IllustrationRareBinder() {
                 <span className="binder-cover-spine" aria-hidden="true"><span>MASTER SET</span></span>
                 <span className="binder-cover-front">
                   <span className="binder-cover-brand">POKÉMON CARD COLLECTION</span>
-                  <span className="ir-master-cover-mark" aria-hidden="true">IR<br />SIR</span>
+                  <span className="ir-master-cover-mark" aria-hidden="true"><span /></span>
                   <strong className="binder-cover-title">Master Set</strong>
                   <span className="binder-cover-count">{ownedCount} / {collectablePokemon.length} Pokémon</span>
                   <span className="binder-cover-open">Open binder <span aria-hidden="true">→</span></span>
