@@ -58,6 +58,12 @@ export async function getSetCardVariants(id) {
     return [card.id, {
       variants: available.length ? available : [{ type: 'normal' }],
       category: detail?.category ?? null,
+      searchText: [
+        detail?.name,
+        detail?.effect,
+        ...(detail?.abilities ?? []).flatMap((ability) => [ability.name, ability.type, ability.effect]),
+        ...(detail?.attacks ?? []).flatMap((attack) => [attack.name, attack.effect]),
+      ].filter((value) => typeof value === 'string').join(' ').toLowerCase(),
     }]
   }))
 }

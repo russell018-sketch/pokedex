@@ -95,6 +95,7 @@ function SetPage({ setId }) {
           variantLabel: variantLabel(variant),
           group: rarities?.get(c.id) ?? 'OTHER',
           category: details?.category ?? null,
+          searchText: details?.searchText ?? c.name.toLowerCase(),
         }
       })
     }),
@@ -106,12 +107,15 @@ function SetPage({ setId }) {
     const q = search.trim().toLowerCase()
     const numericQuery = q.replace(/^#/, '')
     const normalizedNumber = /^\d+$/.test(numericQuery) ? String(Number(numericQuery)) : null
-    return cards.filter((c) =>
-      (!q || c.name.toLowerCase().includes(q) || c.number.toLowerCase() === numericQuery ||
-        (normalizedNumber !== null && /^\d+$/.test(c.number) && String(Number(c.number)) === normalizedNumber)) &&
+    return cards.filter((c) => {
+      const numberMatches = normalizedNumber !== null
+        ? /^\d+$/.test(c.number) && String(Number(c.number)) === normalizedNumber
+        : c.number.toLowerCase().includes(q)
+      const searchMatches = !q || (normalizedNumber !== null ? numberMatches : c.searchText.includes(q) || numberMatches)
+      return searchMatches &&
       (filter === 'ALL' || c.group === filter) &&
       (typeFilter === 'ALL' || c.category === typeFilter)
-    )
+    })
   }, [cards, search, filter, typeFilter])
 
   if (error) return <><RetryMessage>{error}</RetryMessage><p className="message"><Link to="/sets">Back to sets</Link></p></>
@@ -149,7 +153,7 @@ function SetPage({ setId }) {
       </div>
 
       <div className="controls">
-        <input type="search" placeholder="Search this set by name or number…" value={search} onChange={(e) => setSearch(e.target.value)} />
+        <input type="search" placeholder="Search name, number, attack, or ability…" value={search} onChange={(e) => setSearch(e.target.value)} />
       </div>
 
       <div className="tcg-badges">
@@ -174,7 +178,7 @@ function SetPage({ setId }) {
         })}
       </div>
       {!rarities && <p className="tcg-hint">Loading rarities…</p>}
-      {variantsLoading && <p className="tcg-hint">Loading card types and foil variants…</p>}
+      {variantsLoading && <p className="tcg-hint">Loading card types, attacks, abilities, and foil variants…</p>}
 
       <div className="tcg-grid">
         {shown.map((c) => (
