@@ -1772,9 +1772,8 @@ a.set-link:hover { color: var(--red); text-decoration-color: currentColor; }
 .ir-master-no-card { color: var(--ink-soft); font-size: 10px; font-weight: 700; text-align: center; }
 .ir-mark-owned { min-height: 30px; margin-top: 4px; padding: 5px 12px; border: 1px solid var(--pocket-edge); border-radius: 999px; background: var(--solid); color: #fff; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
 .ir-mark-owned:hover { filter: brightness(1.1); }
-.ir-card-choice { display: grid; width: 100%; gap: 3px; margin-top: 2px; color: var(--ink-soft); font-size: 10px; font-weight: 700; text-align: left; }
-.ir-card-choice select { width: 100%; min-width: 0; padding: 5px 6px; border: 1px solid var(--pocket-edge); border-radius: 7px; background: var(--pocket); color: var(--ink); font: inherit; font-size: 10px; }
 .ir-card-choice-actions { display: grid; width: 100%; gap: 5px; }
+.ir-card-choice-label { overflow: hidden; color: var(--ink-soft); font-size: 10px; font-weight: 700; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
 .ir-compare-button { min-height: 28px; padding: 4px 8px; border: 1px solid var(--pocket-edge); border-radius: 7px; background: var(--pocket); color: var(--ink); font: inherit; font-size: 10px; font-weight: 700; cursor: pointer; }
 .ir-compare-button:hover { border-color: var(--ink); }
 .ir-compare-overlay { position: fixed; inset: 0; z-index: 950; display: grid; place-items: center; padding: 20px; background: rgba(9, 13, 25, .82); }

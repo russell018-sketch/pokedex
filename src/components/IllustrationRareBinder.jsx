@@ -171,12 +171,10 @@ export default function IllustrationRareBinder({ onOpenChange }) {
                       <span className="binder-card-name" title={entry.name}>{entry.name}</span>
                       {entry.cards.length > 1 && selected ? (
                         <div className="ir-card-choice-actions">
-                          <label className="ir-card-choice">
-                            <span>Choose IR / SIR</span>
-                            <select aria-label={`Choose Illustration Rare or Special Illustration Rare card for ${entry.name}`} value={selected.id} onChange={(event) => selectCard(entry, event.target.value)}>
-                              {entry.cards.map((card) => <option key={card.id} value={card.id}>{card.rarity === 'Special illustration rare' ? 'SIR' : 'IR'} · {card.setName} · #{card.number}</option>)}
-                            </select>
-                          </label>
+                          <span className="ir-card-choice-label">{selected.rarity === 'Special illustration rare' ? 'SIR' : 'IR'} · {selected.setName} · #{selected.number}</span>
+                          <button type="button" className="ir-compare-button" onClick={() => selectCard(entry, entry.cards[(entry.cards.findIndex((card) => card.id === selected.id) + 1) % entry.cards.length].id)}>
+                            Next IR / SIR →
+                          </button>
                           <button type="button" className="ir-compare-button" onClick={() => setCompareKey(entry.key)}>Compare cards</button>
                         </div>
                       ) : selected ? (
