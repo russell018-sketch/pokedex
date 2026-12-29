@@ -19,12 +19,14 @@ export default function Sets() {
 
   // how many of your cards are in each set ("sv08-167" -> "sv08")
   const ownedPerSet = useMemo(() => {
-    const m = new Map()
+    const cardsBySet = new Map()
     for (const id of owned.keys()) {
-      const set = id.slice(0, id.lastIndexOf('-'))
-      m.set(set, (m.get(set) ?? 0) + 1)
+      const cardId = id.split('::variant:')[0]
+      const set = cardId.slice(0, cardId.lastIndexOf('-'))
+      if (!cardsBySet.has(set)) cardsBySet.set(set, new Set())
+      cardsBySet.get(set).add(cardId)
     }
-    return m
+    return new Map([...cardsBySet].map(([set, cards]) => [set, cards.size]))
   }, [owned])
 
   const shown = useMemo(() => {
@@ -51,6 +53,8 @@ export default function Sets() {
           <div className="set-grid">
             {s.sets.map((x) => {
               const have = ownedPerSet.get(x.id) ?? 0
+              const total = x.total ?? 0
+              const percent = total ? Math.min(100, Math.round((have / total) * 100)) : 0
               return (
                 <Link key={x.id} to={`/sets/${x.id}`} className="set-tile">
                   <div className="set-logo">
@@ -58,8 +62,13 @@ export default function Sets() {
                   </div>
                   <span className="set-name">{x.name}</span>
                   <span className="set-meta">
-                    {x.total ? `${x.total} cards` : ''}{have ? ` · you have ${have}` : ''}
+                    {total ? `${have} / ${total} cards · ${percent}%` : `${have} cards collected`}
                   </span>
+                  {total > 0 && (
+                    <span className="set-progress" role="progressbar" aria-label={`${x.name} collection progress`} aria-valuemin="0" aria-valuemax={total} aria-valuenow={Math.min(have, total)}>
+                      <span style={{ width: `${percent}%` }} />
+                    </span>
+                  )}
                 </Link>
               )
             })}
