@@ -82,7 +82,7 @@ export default function IllustrationRareBinder({ onOpenChange }) {
       <div className="binder-title-row">
         <div>
           <h2>Master Set</h2>
-          <p>Choose one Illustration Rare or Special Illustration Rare card for each Pokémon.</p>
+          <p>Pick an IR / SIR, then tap “I have it” to reveal its card art in the binder.</p>
         </div>
       </div>
 
@@ -149,12 +149,14 @@ export default function IllustrationRareBinder({ onOpenChange }) {
                       ) : (
                         <small className="ir-master-card-set">No Illustration Rare available</small>
                       )}
-                      {selected ? (
+                      {selected && count ? (
                         <div className="binder-copy-controls" aria-label={`${count} copies owned`}>
-                          <button type="button" onClick={() => removeOwned(ownedIds[0])} aria-label={`Remove one ${entry.name}`} disabled={!count}>−</button>
-                          <span>{count ? `${count} owned` : 'Missing'}</span>
-                          <button type="button" onClick={() => addOwned(selected.id)} aria-label={`Add selected IR for ${entry.name}`}>+</button>
+                          <button type="button" onClick={() => removeOwned(ownedIds[0])} aria-label={`Remove one ${entry.name}`}>−</button>
+                          <span>{count} owned</span>
+                          <button type="button" onClick={() => addOwned(selected.id)} aria-label={`Add another copy of ${entry.name}`}>+</button>
                         </div>
+                      ) : selected ? (
+                        <button type="button" className="ir-mark-owned" onClick={() => addOwned(selected.id)}>I have it</button>
                       ) : <span className="ir-master-no-card">No IR / SIR available</span>}
                     </div>
                   )

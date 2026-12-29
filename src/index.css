@@ -1770,6 +1770,8 @@ a.set-link:hover { color: var(--red); text-decoration-color: currentColor; }
 .ir-master-progress .progress-bar { min-width: 180px; height: 10px; }
 .ir-master-card-set { width: 100%; overflow: hidden; color: var(--ink-soft); font-size: 10px; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
 .ir-master-no-card { color: var(--ink-soft); font-size: 10px; font-weight: 700; text-align: center; }
+.ir-mark-owned { min-height: 30px; margin-top: 4px; padding: 5px 12px; border: 1px solid var(--pocket-edge); border-radius: 999px; background: var(--solid); color: #fff; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.ir-mark-owned:hover { filter: brightness(1.1); }
 .ir-card-choice { display: grid; width: 100%; gap: 3px; margin-top: 2px; color: var(--ink-soft); font-size: 10px; font-weight: 700; text-align: left; }
 .ir-card-choice select { width: 100%; min-width: 0; padding: 5px 6px; border: 1px solid var(--pocket-edge); border-radius: 7px; background: var(--pocket); color: var(--ink); font: inherit; font-size: 10px; }
 .ir-master-cover-mark { position: relative; display: block; width: 78px; height: 78px; flex: none; margin: 14px 0 9px; overflow: hidden; border: 3px solid #20283c; border-radius: 50%; background: linear-gradient(to bottom, #e83e43 0 46%, #20283c 46% 54%, #f7f5ef 54% 100%); box-shadow: 0 6px 14px rgba(0,0,0,.28), inset 0 2px 4px rgba(255,255,255,.3); }
