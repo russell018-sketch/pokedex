@@ -157,6 +157,22 @@ export async function getChaseCards(dexNumber) {
   return cards
 }
 
+// All Pokémon Illustration Rare cards, used by the dedicated master-set binder.
+export async function getIllustrationRarePokemonCards() {
+  const key = 'pokemon-illustration-rare-master-set'
+  if (cache.has(key)) return cache.get(key)
+  const [cards, sets] = await Promise.all([
+    getJSON(`${TCGDEX}/cards?category=eq:Pokemon&rarity=eq:${encodeURIComponent('Illustration rare')}`),
+    getSetInfo(),
+  ])
+  const result = cards
+    .filter((card) => !isPocket(card.id))
+    .map((card) => fromList(card, 'Illustration rare', sets, POKEMON_GROUPS, 'IR'))
+    .sort((a, b) => a.setName.localeCompare(b.setName) || String(a.number).localeCompare(String(b.number), undefined, { numeric: true }))
+  cache.set(key, result)
+  return result
+}
+
 // Turn a TCGdex card into what the card grid needs
 function toCard(c, groups = RARITY_GROUPS) {
   return {

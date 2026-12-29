@@ -5,6 +5,7 @@ import DigitalBinder from '../components/DigitalBinder.jsx'
 import { totalOwnedCopies } from '../ownedData.js'
 import { exportAllData, importAllData } from '../fullBackup.js'
 import RetryMessage from '../components/RetryMessage.jsx'
+import IllustrationRareBinder from '../components/IllustrationRareBinder.jsx'
 
 export default function Collection() {
   const [owned] = useOwned()
@@ -57,6 +58,7 @@ export default function Collection() {
       </div>
       {backupMessage && <p className="backup-message" role="status">{backupMessage}</p>}
       {error && <RetryMessage>{error}</RetryMessage>}
+      <IllustrationRareBinder />
       <DigitalBinder cards={cards} />
     </section>
   )

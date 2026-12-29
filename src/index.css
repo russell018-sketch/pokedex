@@ -1765,6 +1765,10 @@ a.set-link:hover { color: var(--red); text-decoration-color: currentColor; }
 .open-digital-binder { margin: 4px 0 18px; padding: 10px 16px; border: 0; border-radius: 999px; background: var(--solid); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
 .open-digital-binder:hover { background: var(--red-dark); }
 .digital-binder { margin-top: 10px; }
+.ir-master-set { margin-bottom: 36px; }
+.ir-master-progress { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: 16px 0 8px; color: var(--ink-soft); font-size: 14px; }
+.ir-master-progress .progress-bar { min-width: 180px; height: 10px; }
+.ir-master-card-set { width: 100%; overflow: hidden; color: var(--ink-soft); font-size: 10px; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
 .binder-back { padding: 0; border: 0; background: transparent; color: var(--red); font: inherit; font-weight: 700; cursor: pointer; }
 .binder-title-row, .binder-page-heading { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
 .binder-title-row h2, .binder-title-row p, .binder-page-heading h3 { margin: 0; }
