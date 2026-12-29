@@ -106,7 +106,7 @@ export default function IllustrationRareBinder({ onOpenChange }) {
       <div className="binder-title-row">
         <div>
           <h2>Master Set</h2>
-          <p>Pick an IR / SIR, then tap “I have it” to reveal its card art in the binder.</p>
+          <p>Pick an IR / SIR to show its card art. Tap “I have it” to mark it collected.</p>
         </div>
       </div>
 
@@ -160,7 +160,7 @@ export default function IllustrationRareBinder({ onOpenChange }) {
                   const count = ownedIds.reduce((sum, id) => sum + (owned.get(id) ?? 0), 0)
                   return (
                     <div className={`binder-pocket ${count ? 'filled' : 'missing'}`} key={entry.key}>
-                      {count && selected ? (
+                      {selected ? (
                         <CardImage card={selected} className="binder-card-image" links={false} onClick={() => setZoomed(selected)} />
                       ) : (
                         <div className="ir-master-sprite" aria-label={`${entry.name} Pokémon preview`}>
