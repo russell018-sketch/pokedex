@@ -92,13 +92,14 @@ export default function IllustrationRareBinder({ onOpenChange }) {
         <>
           {!opened ? (
             <div className="binder-cover-grid" aria-label="Custom binders">
-              <button type="button" className="binder-cover binder-cover-tone-3" onClick={() => { setOpened(true); onOpenChange?.(true) }} aria-label={`Open Master Set binder, ${ownedCount} of ${collectablePokemon.length} Pokémon collected`}>
+              <button type="button" className="binder-cover binder-cover-tone-3" onClick={() => { setOpened(true); onOpenChange?.(true) }} aria-label={`Open Master Set binder, ${pokemon.length} Pokémon listed, ${ownedCount} of ${collectablePokemon.length} with an IR or SIR collected`}>
                 <span className="binder-cover-spine" aria-hidden="true"><span>MASTER SET</span></span>
                 <span className="binder-cover-front">
                   <span className="binder-cover-brand">POKÉMON CARD COLLECTION</span>
                   <span className="ir-master-cover-mark" aria-hidden="true"><span /></span>
                   <strong className="binder-cover-title">Master Set</strong>
-                  <span className="binder-cover-count">{ownedCount} / {collectablePokemon.length} Pokémon</span>
+                  <span className="binder-cover-count">{ownedCount} / {collectablePokemon.length} IR/SIR collected</span>
+                  <span className="ir-master-total">All {pokemon.length} Pokémon listed</span>
                   <span className="binder-cover-open">Open binder <span aria-hidden="true">→</span></span>
                 </span>
               </button>
@@ -108,7 +109,7 @@ export default function IllustrationRareBinder({ onOpenChange }) {
               <button type="button" className="binder-back-to-covers" onClick={() => { setOpened(false); onOpenChange?.(false) }}>← Close binder</button>
               <div className="ir-master-progress">
                 <div className="progress-bar"><div style={{ width: `${percent}%` }} /></div>
-                <span>{ownedCount} / {collectablePokemon.length} Pokémon collected ({percent}%)</span>
+                <span>{ownedCount} / {collectablePokemon.length} IR/SIR Pokémon collected ({percent}%) · {pokemon.length} Pokémon listed</span>
               </div>
               <div className="binder-page-heading">
                 <h3>Pokémon IR / SIR</h3>
