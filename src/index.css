@@ -1769,6 +1769,7 @@ a.set-link:hover { color: var(--red); text-decoration-color: currentColor; }
 .ir-master-progress { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: 16px 0 8px; color: var(--ink-soft); font-size: 14px; }
 .ir-master-progress .progress-bar { min-width: 180px; height: 10px; }
 .ir-master-card-set { width: 100%; overflow: hidden; color: var(--ink-soft); font-size: 10px; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
+.ir-master-no-card { color: var(--ink-soft); font-size: 10px; font-weight: 700; text-align: center; }
 .ir-card-choice { display: grid; width: 100%; gap: 3px; margin-top: 2px; color: var(--ink-soft); font-size: 10px; font-weight: 700; text-align: left; }
 .ir-card-choice select { width: 100%; min-width: 0; padding: 5px 6px; border: 1px solid var(--pocket-edge); border-radius: 7px; background: var(--pocket); color: var(--ink); font: inherit; font-size: 10px; }
 .ir-master-cover-mark { display: grid; place-items: center; width: 78px; height: 78px; margin: 14px 0 9px; border: 2px solid rgba(255,255,255,.5); border-radius: 50%; background: radial-gradient(circle at 35% 30%, #f8d886, #b98d46 60%, #574172); color: #fff; font-family: var(--display); font-size: 31px; font-weight: 900; text-shadow: 0 2px 4px rgba(0,0,0,.35); box-shadow: 0 6px 14px rgba(0,0,0,.24), inset 0 2px 4px rgba(255,255,255,.35); }
