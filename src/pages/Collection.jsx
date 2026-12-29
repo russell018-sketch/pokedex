@@ -35,7 +35,7 @@ export default function Collection() {
     if (!file) return
     try {
       const result = await importAllData(file)
-      setBackupMessage(`Backup merged: ${result.uniqueCards} owned cards, ${result.wishlistEntries} wishlist entries, ${result.decks} decks.`)
+      setBackupMessage(`Backup merged: ${result.uniqueCards} owned cards, ${result.wishlistEntries} wishlist entries, ${result.decks} decks, and ${result.masterSetChoices} Master Set choices.`)
     } catch (cause) {
       setBackupMessage(cause.message || 'Could not import that backup.')
     }
@@ -48,14 +48,14 @@ export default function Collection() {
         {owned.size} unique card{owned.size === 1 ? '' : 's'} · {copies} total cop{copies === 1 ? 'y' : 'ies'} across {setCount} set{setCount === 1 ? '' : 's'}
       </p>
       <div className="backup-controls">
-        <button type="button" onClick={() => { exportAllData(); setBackupMessage('Exported owned cards, wishlist, and decks.') }}>
+        <button type="button" onClick={() => { exportAllData(); setBackupMessage('Exported owned cards, wishlist, decks, and Master Set choices.') }}>
           Export all data
         </button>
         <label className="backup-file-button">
           Import full backup
           <input type="file" accept="application/json,.json" onChange={handleImport} />
         </label>
-        <span>Merges with data already saved in this browser.</span>
+        <span>Includes your collection, wishlist, decks, and Master Set card choices.</span>
       </div>
       {backupMessage && <p className="backup-message" role="status">{backupMessage}</p>}
       {error && <RetryMessage>{error}</RetryMessage>}

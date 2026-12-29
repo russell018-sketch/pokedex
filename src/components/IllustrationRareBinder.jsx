@@ -1,19 +1,19 @@
 import { useEffect, useMemo, useState } from 'react'
 import { getAllPokemon, getPokemonIllustrationCards, spriteUrl } from '../api.js'
 import { useOwned } from '../owned.js'
+import { loadMasterSetSelections, MASTER_SET_SELECTIONS_EVENT, saveMasterSetSelections } from '../masterSetSelections.js'
 import CardImage from './CardImage.jsx'
 import CardViewer from './CardViewer.jsx'
 import RetryMessage from './RetryMessage.jsx'
 
 const PAGE_SIZE = 9
-const SELECTION_KEY = 'ir-master-set-selections'
-
-function loadSelections() {
-  try {
-    const value = JSON.parse(localStorage.getItem(SELECTION_KEY) ?? '{}')
-    return value && typeof value === 'object' && !Array.isArray(value) ? value : {}
-  } catch { return {} }
-}
+const GENERATIONS = [
+  { name: 'Generation 1', start: 1, end: 151 }, { name: 'Generation 2', start: 152, end: 251 },
+  { name: 'Generation 3', start: 252, end: 386 }, { name: 'Generation 4', start: 387, end: 493 },
+  { name: 'Generation 5', start: 494, end: 649 }, { name: 'Generation 6', start: 650, end: 721 },
+  { name: 'Generation 7', start: 722, end: 809 }, { name: 'Generation 8', start: 810, end: 905 },
+  { name: 'Generation 9', start: 906, end: 1025 },
+]
 
 function formatPokemonName(name) {
   return String(name ?? 'Pokémon').replace(/-/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase())
@@ -24,11 +24,13 @@ export default function IllustrationRareBinder({ onOpenChange }) {
   const [allPokemon, setAllPokemon] = useState(null)
   const [error, setError] = useState('')
   const [owned, , addOwned, removeOwned] = useOwned()
-  const [selections, setSelections] = useState(loadSelections)
+  const [selections, setSelections] = useState(loadMasterSetSelections)
   const [page, setPage] = useState(0)
   const [search, setSearch] = useState('')
+  const [generation, setGeneration] = useState('')
   const [opened, setOpened] = useState(false)
   const [zoomed, setZoomed] = useState(null)
+  const [compareKey, setCompareKey] = useState(null)
 
   useEffect(() => {
     let active = true
@@ -40,6 +42,23 @@ export default function IllustrationRareBinder({ onOpenChange }) {
       })
       .catch(() => { if (active) setError('Could not load the Pokédex and Illustration Rare card list.') })
     return () => { active = false }
+  }, [])
+
+  useEffect(() => {
+    if (!compareKey) return undefined
+    const onKey = (event) => { if (event.key === 'Escape') setCompareKey(null) }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [compareKey])
+
+  useEffect(() => {
+    const refreshSelections = () => setSelections(loadMasterSetSelections())
+    window.addEventListener(MASTER_SET_SELECTIONS_EVENT, refreshSelections)
+    window.addEventListener('storage', refreshSelections)
+    return () => {
+      window.removeEventListener(MASTER_SET_SELECTIONS_EVENT, refreshSelections)
+      window.removeEventListener('storage', refreshSelections)
+    }
   }, [])
 
   const pokemon = useMemo(() => {
@@ -68,19 +87,18 @@ export default function IllustrationRareBinder({ onOpenChange }) {
   }).length, [collectablePokemon, owned, selections])
   const filteredPokemon = useMemo(() => {
     const query = search.trim().toLowerCase().replace(/^#/, '')
-    if (!query) return pokemon
-    return pokemon.filter((entry) => entry.name.toLowerCase().includes(query) || String(entry.dexId).padStart(4, '0') === query || String(entry.dexId) === query)
-  }, [pokemon, search])
+    const range = GENERATIONS.find((item) => item.name === generation)
+    return pokemon.filter((entry) => (!range || (entry.dexId >= range.start && entry.dexId <= range.end)) &&
+      (!query || entry.name.toLowerCase().includes(query) || String(entry.dexId).padStart(4, '0') === query || String(entry.dexId) === query))
+  }, [pokemon, search, generation])
   const pageCount = Math.max(1, Math.ceil(filteredPokemon.length / PAGE_SIZE))
   const pagePokemon = filteredPokemon.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE)
   const percent = collectablePokemon.length ? Math.round((ownedCount / collectablePokemon.length) * 100) : 0
 
   const selectCard = (entry, cardId) => {
-    setSelections((current) => {
-      const next = { ...current, [entry.key]: cardId }
-      try { localStorage.setItem(SELECTION_KEY, JSON.stringify(next)) } catch { /* selection remains for this session */ }
-      return next
-    })
+    const next = { ...selections, [entry.key]: cardId }
+    setSelections(next)
+    saveMasterSetSelections(next)
   }
 
   return (
@@ -119,6 +137,10 @@ export default function IllustrationRareBinder({ onOpenChange }) {
               </div>
               <div className="controls ir-master-search">
                 <input type="search" placeholder="Search Pokémon by name or Pokédex number…" aria-label="Search Master Set Pokémon" value={search} onChange={(event) => { setSearch(event.target.value); setPage(0) }} />
+                <select aria-label="Jump to a Pokémon generation" value={generation} onChange={(event) => { setGeneration(event.target.value); setPage(0) }}>
+                  <option value="">All generations</option>
+                  {GENERATIONS.map((item) => <option key={item.name} value={item.name}>{item.name} · #{item.start}–#{item.end}</option>)}
+                </select>
               </div>
               <div className="binder-page-heading">
                 <h3>Pokémon IR / SIR</h3>
@@ -148,12 +170,15 @@ export default function IllustrationRareBinder({ onOpenChange }) {
                       )}
                       <span className="binder-card-name" title={entry.name}>{entry.name}</span>
                       {entry.cards.length > 1 && selected ? (
-                        <label className="ir-card-choice">
-                          <span>Choose IR / SIR</span>
-                          <select aria-label={`Choose Illustration Rare or Special Illustration Rare card for ${entry.name}`} value={selected.id} onChange={(event) => selectCard(entry, event.target.value)}>
-                            {entry.cards.map((card) => <option key={card.id} value={card.id}>{card.rarity === 'Special illustration rare' ? 'SIR' : 'IR'} · {card.setName} · #{card.number}</option>)}
-                          </select>
-                        </label>
+                        <div className="ir-card-choice-actions">
+                          <label className="ir-card-choice">
+                            <span>Choose IR / SIR</span>
+                            <select aria-label={`Choose Illustration Rare or Special Illustration Rare card for ${entry.name}`} value={selected.id} onChange={(event) => selectCard(entry, event.target.value)}>
+                              {entry.cards.map((card) => <option key={card.id} value={card.id}>{card.rarity === 'Special illustration rare' ? 'SIR' : 'IR'} · {card.setName} · #{card.number}</option>)}
+                            </select>
+                          </label>
+                          <button type="button" className="ir-compare-button" onClick={() => setCompareKey(entry.key)}>Compare cards</button>
+                        </div>
                       ) : selected ? (
                         <small className="ir-master-card-set">{selected.rarity === 'Special illustration rare' ? 'SIR' : 'IR'} · {selected.setName} · #{selected.number}</small>
                       ) : (
@@ -172,6 +197,31 @@ export default function IllustrationRareBinder({ onOpenChange }) {
                   )
                 })}
               </div>
+              {compareKey && pokemon.find((entry) => entry.key === compareKey) && (
+                <div className="ir-compare-overlay" role="dialog" aria-modal="true" aria-labelledby="ir-compare-title" onClick={() => setCompareKey(null)}>
+                  <section className="ir-compare-dialog" onClick={(event) => event.stopPropagation()}>
+                    <header className="ir-compare-header">
+                      <div>
+                        <h3 id="ir-compare-title">Choose an IR / SIR for {pokemon.find((entry) => entry.key === compareKey).name}</h3>
+                        <p>Tap a card image to see its details, or choose it for your binder.</p>
+                      </div>
+                      <button type="button" onClick={() => setCompareKey(null)} aria-label="Close card comparison">×</button>
+                    </header>
+                    <div className="ir-compare-grid">
+                      {pokemon.find((entry) => entry.key === compareKey).cards.map((card) => (
+                        <article className="ir-compare-card" key={card.id}>
+                          <CardImage card={card} className="ir-compare-image" links={false} onClick={() => setZoomed(card)} />
+                          <strong>{card.rarity === 'Special illustration rare' ? 'Special Illustration Rare' : 'Illustration Rare'}</strong>
+                          <span>{card.setName} · #{card.number}</span>
+                          <button type="button" onClick={() => { selectCard(pokemon.find((entry) => entry.key === compareKey), card.id); setCompareKey(null) }}>
+                            {selectedFor(pokemon.find((entry) => entry.key === compareKey)).id === card.id ? 'Selected' : 'Choose this card'}
+                          </button>
+                        </article>
+                      ))}
+                    </div>
+                  </section>
+                </div>
+              )}
               {!filteredPokemon.length && <p className="message">No Pokémon match “{search}”.</p>}
             </>
           )}

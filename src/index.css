@@ -1774,6 +1774,21 @@ a.set-link:hover { color: var(--red); text-decoration-color: currentColor; }
 .ir-mark-owned:hover { filter: brightness(1.1); }
 .ir-card-choice { display: grid; width: 100%; gap: 3px; margin-top: 2px; color: var(--ink-soft); font-size: 10px; font-weight: 700; text-align: left; }
 .ir-card-choice select { width: 100%; min-width: 0; padding: 5px 6px; border: 1px solid var(--pocket-edge); border-radius: 7px; background: var(--pocket); color: var(--ink); font: inherit; font-size: 10px; }
+.ir-card-choice-actions { display: grid; width: 100%; gap: 5px; }
+.ir-compare-button { min-height: 28px; padding: 4px 8px; border: 1px solid var(--pocket-edge); border-radius: 7px; background: var(--pocket); color: var(--ink); font: inherit; font-size: 10px; font-weight: 700; cursor: pointer; }
+.ir-compare-button:hover { border-color: var(--ink); }
+.ir-compare-overlay { position: fixed; inset: 0; z-index: 950; display: grid; place-items: center; padding: 20px; background: rgba(9, 13, 25, .82); }
+.ir-compare-dialog { width: min(980px, 100%); max-height: min(90dvh, 900px); overflow: auto; padding: 20px; border: 1px solid var(--line); border-radius: 18px; background: var(--pocket); color: var(--ink); box-shadow: 0 18px 60px rgba(0,0,0,.35); }
+.ir-compare-header { position: sticky; top: -20px; z-index: 1; display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin: -20px -20px 16px; padding: 18px 20px 12px; background: var(--pocket); }
+.ir-compare-header h3, .ir-compare-header p { margin: 0; }
+.ir-compare-header p { margin-top: 4px; color: var(--ink-soft); font-size: 13px; }
+.ir-compare-header > button { width: 40px; height: 40px; flex: none; border: 0; border-radius: 50%; background: var(--page); color: var(--ink); font: inherit; font-size: 24px; cursor: pointer; }
+.ir-compare-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.ir-compare-card { display: flex; min-width: 0; flex-direction: column; align-items: center; gap: 7px; padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--page); text-align: center; }
+.ir-compare-image { width: min(100%, 145px); height: 190px; object-fit: contain; cursor: zoom-in; }
+.ir-compare-card strong { font-size: 12px; }
+.ir-compare-card > span { color: var(--ink-soft); font-size: 11px; }
+.ir-compare-card > button { width: 100%; min-height: 34px; padding: 5px 8px; border: 0; border-radius: 999px; background: var(--solid); color: #fff; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
 .ir-master-cover-mark { position: relative; display: block; width: 78px; height: 78px; flex: none; margin: 14px 0 9px; overflow: hidden; border: 3px solid #20283c; border-radius: 50%; background: linear-gradient(to bottom, #e83e43 0 46%, #20283c 46% 54%, #f7f5ef 54% 100%); box-shadow: 0 6px 14px rgba(0,0,0,.28), inset 0 2px 4px rgba(255,255,255,.3); }
 .ir-master-cover-mark > span { position: absolute; top: 50%; left: 50%; display: grid; width: 25px; height: 25px; place-items: center; transform: translate(-50%, -50%); border: 4px solid #20283c; border-radius: 50%; background: #f7f5ef; box-shadow: 0 0 0 2px rgba(255,255,255,.82); }
 .ir-master-total { margin-top: 3px; color: rgba(255,255,255,.74); font-size: 11px; }
@@ -1858,6 +1873,11 @@ a.set-link:hover { color: var(--red); text-decoration-color: currentColor; }
   .binder-spread { gap: 6px; padding: 8px; }
   .binder-pocket { min-height: 125px; padding: 5px; }
   .binder-card-image { max-height: 145px; }
+  .ir-compare-overlay { padding: 8px; }
+  .ir-compare-dialog { max-height: 94dvh; padding: 12px; }
+  .ir-compare-header { top: -12px; margin: -12px -12px 12px; padding: 12px; }
+  .ir-compare-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .ir-compare-image { height: 155px; }
 }
 
 /* Theme and navigation */
