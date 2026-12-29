@@ -165,9 +165,20 @@ export async function getIllustrationRarePokemonCards() {
     getJSON(`${TCGDEX}/cards?category=eq:Pokemon&rarity=eq:${encodeURIComponent('Illustration rare')}`),
     getSetInfo(),
   ])
-  const result = cards
-    .filter((card) => !isPocket(card.id))
-    .map((card) => fromList(card, 'Illustration rare', sets, POKEMON_GROUPS, 'IR'))
+  const eligible = cards.filter((card) => !isPocket(card.id))
+  const dexIds = new Map()
+  const workers = Array.from({ length: Math.min(8, eligible.length) }, async (_, worker) => {
+    for (let index = worker; index < eligible.length; index += 8) {
+      const card = eligible[index]
+      try {
+        const detail = await getJSON(`${TCGDEX}/cards/${encodeURIComponent(card.id)}`)
+        dexIds.set(card.id, detail.dexId ?? [])
+      } catch { dexIds.set(card.id, []) }
+    }
+  })
+  await Promise.all(workers)
+  const result = eligible
+    .map((card) => ({ ...fromList(card, 'Illustration rare', sets, POKEMON_GROUPS, 'IR'), dexIds: dexIds.get(card.id) ?? [] }))
     .sort((a, b) => a.setName.localeCompare(b.setName) || String(a.number).localeCompare(String(b.number), undefined, { numeric: true }))
   cache.set(key, result)
   return result
