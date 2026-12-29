@@ -204,6 +204,9 @@ button.badge:disabled { cursor: default; }
   border: 1.5px dashed var(--pocket-edge); border-radius: 7px;
 }
 .tcg-noimg code { font-size: 11px; background: #fff; padding: 2px 6px; border-radius: 4px; color: var(--ink); user-select: all; }
+.image-retry { width: 100%; max-width: 150px; padding: 6px 8px; border: 1px solid var(--pocket-edge); border-radius: 8px; background: var(--solid); color: #fff; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.image-retry:hover { filter: brightness(1.08); }
+.image-retry:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .lookup-link {
   display: block; width: 100%; max-width: 150px; padding: 6px 8px; border-radius: 8px;
   background: #fff; border: 1px solid var(--pocket-edge); color: var(--ink); font-size: 12px; font-weight: 700;

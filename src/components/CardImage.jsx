@@ -19,13 +19,28 @@ function lookupLinks(card) {
 export default function CardImage({ card, onClick, className = 'zoomable', onResult, links = true, fallbacks = [] }) {
   const [sourceIndex, setSourceIndex] = useState(0)
   const [missing, setMissing] = useState(false)
+  const [retryToken, setRetryToken] = useState(0)
   const sources = [...new Set([card.image, ...fallbacks, backupImage(card.id)].filter(Boolean))]
-  const src = sources[sourceIndex] ?? sources[0]
+  const source = sources[sourceIndex] ?? sources[0]
+  const src = retryToken ? `${source}${source.includes('?') ? '&' : '?'}image-retry=${retryToken}` : source
 
   if (missing) {
     return (
       <div className="tcg-noimg">
-        <span>No picture yet</span>
+        <span>Card image unavailable</span>
+        <button
+          type="button"
+          className="image-retry"
+          onClick={(event) => {
+            event.preventDefault()
+            event.stopPropagation()
+            setSourceIndex(0)
+            setRetryToken(Date.now())
+            setMissing(false)
+          }}
+        >
+          Retry image
+        </button>
         {links && lookupLinks(card).map((l) => (
           <a key={l.label} href={l.url} target="_blank" rel="noopener noreferrer" className="lookup-link">
             {l.label} ↗
