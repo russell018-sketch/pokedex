@@ -104,8 +104,11 @@ function SetPage({ setId }) {
 
   const shown = useMemo(() => {
     const q = search.trim().toLowerCase()
+    const numericQuery = q.replace(/^#/, '')
+    const normalizedNumber = /^\d+$/.test(numericQuery) ? String(Number(numericQuery)) : null
     return cards.filter((c) =>
-      (!q || c.name.toLowerCase().includes(q) || c.number.toLowerCase() === q) &&
+      (!q || c.name.toLowerCase().includes(q) || c.number.toLowerCase() === numericQuery ||
+        (normalizedNumber !== null && /^\d+$/.test(c.number) && String(Number(c.number)) === normalizedNumber)) &&
       (filter === 'ALL' || c.group === filter) &&
       (typeFilter === 'ALL' || c.category === typeFilter)
     )
