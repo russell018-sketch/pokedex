@@ -26,6 +26,7 @@ export default function IllustrationRareBinder({ onOpenChange }) {
   const [owned, , addOwned, removeOwned] = useOwned()
   const [selections, setSelections] = useState(loadSelections)
   const [page, setPage] = useState(0)
+  const [search, setSearch] = useState('')
   const [opened, setOpened] = useState(false)
   const [zoomed, setZoomed] = useState(null)
 
@@ -65,8 +66,13 @@ export default function IllustrationRareBinder({ onOpenChange }) {
     const selected = selectedFor(entry)
     return selected && countFor(selected.id) > 0
   }).length, [collectablePokemon, owned, selections])
-  const pageCount = Math.max(1, Math.ceil(pokemon.length / PAGE_SIZE))
-  const pagePokemon = pokemon.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE)
+  const filteredPokemon = useMemo(() => {
+    const query = search.trim().toLowerCase().replace(/^#/, '')
+    if (!query) return pokemon
+    return pokemon.filter((entry) => entry.name.toLowerCase().includes(query) || String(entry.dexId).padStart(4, '0') === query || String(entry.dexId) === query)
+  }, [pokemon, search])
+  const pageCount = Math.max(1, Math.ceil(filteredPokemon.length / PAGE_SIZE))
+  const pagePokemon = filteredPokemon.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE)
   const percent = collectablePokemon.length ? Math.round((ownedCount / collectablePokemon.length) * 100) : 0
 
   const selectCard = (entry, cardId) => {
@@ -110,6 +116,9 @@ export default function IllustrationRareBinder({ onOpenChange }) {
               <div className="ir-master-progress">
                 <div className="progress-bar"><div style={{ width: `${percent}%` }} /></div>
                 <span>{ownedCount} / {collectablePokemon.length} IR/SIR Pokémon collected ({percent}%) · {pokemon.length} Pokémon listed</span>
+              </div>
+              <div className="controls ir-master-search">
+                <input type="search" placeholder="Search Pokémon by name or Pokédex number…" aria-label="Search Master Set Pokémon" value={search} onChange={(event) => { setSearch(event.target.value); setPage(0) }} />
               </div>
               <div className="binder-page-heading">
                 <h3>Pokémon IR / SIR</h3>
@@ -163,6 +172,7 @@ export default function IllustrationRareBinder({ onOpenChange }) {
                   )
                 })}
               </div>
+              {!filteredPokemon.length && <p className="message">No Pokémon match “{search}”.</p>}
             </>
           )}
         </>
