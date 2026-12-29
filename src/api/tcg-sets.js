@@ -55,7 +55,10 @@ export async function getSetCardVariants(id) {
     const available = detailed?.length
       ? detailed
       : ['normal', 'holo', 'reverse', 'firstEdition', 'wPromo', 'preRelease', 'jumbo'].filter((type) => variants[type]).map((type) => ({ type }))
-    return [card.id, available.length ? available : [{ type: 'normal' }]]
+    return [card.id, {
+      variants: available.length ? available : [{ type: 'normal' }],
+      category: detail?.category ?? null,
+    }]
   }))
 }
 

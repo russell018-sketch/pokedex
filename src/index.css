@@ -145,6 +145,8 @@ code { font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; }
 /* ---------- Rarity filter chips ---------- */
 .tcg { margin-top: 36px; }
 .tcg-badges { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0 6px; }
+.tcg-filter-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 10px 0 6px; }
+.tcg-filter-row > span { color: var(--ink-soft); font-size: 14px; font-weight: 600; margin-right: 4px; }
 .badge {
   padding: 6px 13px; border-radius: 999px; font: inherit; font-size: 14px; font-weight: 600;
   border: 1px solid var(--pocket-edge); background: var(--pocket); color: var(--ink);

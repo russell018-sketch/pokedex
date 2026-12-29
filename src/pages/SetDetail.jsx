@@ -60,8 +60,10 @@ function SetPage({ setId }) {
   // Filter, search and scroll position are remembered, so a refresh or coming back keeps your place
   const [params, update] = useListParams(`set-scroll:${setId}`, !!set && !!rarities)
   const filter = params.get('r') ?? 'ALL' // 'ALL' or a rarity group key
+  const typeFilter = params.get('type') ?? 'ALL'
   const search = params.get('q') ?? ''
   const setFilter = (f) => update({ r: f === 'ALL' ? '' : f })
+  const setTypeFilter = (type) => update({ type: type === 'ALL' ? '' : type })
   const setSearch = (q) => update({ q })
 
   useEffect(() => {
@@ -80,7 +82,8 @@ function SetPage({ setId }) {
 
   const cards = useMemo(
     () => (set?.cards ?? []).flatMap((c) => {
-      const variants = variantMap?.get(c.id) ?? [{ type: 'normal' }]
+      const details = variantMap?.get(c.id)
+      const variants = details?.variants ?? [{ type: 'normal' }]
       const unique = [...new Map(variants.map((variant) => [variantKey(variant), variant])).values()]
       return unique.map((variant) => {
         const key = variantKey(variant)
@@ -90,6 +93,7 @@ function SetPage({ setId }) {
           entryId: isNormal ? c.id : `${c.id}::variant:${key}`,
           variantLabel: variantLabel(variant),
           group: rarities?.get(c.id) ?? 'OTHER',
+          category: details?.category ?? null,
         }
       })
     }),
@@ -101,9 +105,10 @@ function SetPage({ setId }) {
     const q = search.trim().toLowerCase()
     return cards.filter((c) =>
       (!q || c.name.toLowerCase().includes(q) || c.number.toLowerCase() === q) &&
-      (filter === 'ALL' || c.group === filter)
+      (filter === 'ALL' || c.group === filter) &&
+      (typeFilter === 'ALL' || c.category === typeFilter)
     )
-  }, [cards, search, filter])
+  }, [cards, search, filter, typeFilter])
 
   if (error) return <p className="message">{error} <Link to="/sets">Back</Link></p>
   if (!set) return <p className="message">Loading set…</p>
@@ -152,8 +157,20 @@ function SetPage({ setId }) {
           </button>
         ))}
       </div>
+      <div className="tcg-filter-row" role="group" aria-label="Filter set cards by type">
+        <span>Card type</span>
+        {[
+          { key: 'ALL', label: 'All types' },
+          { key: 'Pokemon', label: 'Pokémon' },
+          { key: 'Trainer', label: 'Trainer' },
+          { key: 'Energy', label: 'Energy' },
+        ].map((type) => {
+          const count = type.key === 'ALL' ? cards.length : cards.filter((card) => card.category === type.key).length
+          return <button key={type.key} type="button" className={`badge ${typeFilter === type.key ? 'active' : ''}`} onClick={() => setTypeFilter(type.key)} disabled={type.key !== 'ALL' && !variantsLoading && count === 0}>{type.label} ({count})</button>
+        })}
+      </div>
       {!rarities && <p className="tcg-hint">Loading rarities…</p>}
-      {variantsLoading && <p className="tcg-hint">Cards are ready; loading foil and variant details…</p>}
+      {variantsLoading && <p className="tcg-hint">Loading card types and foil variants…</p>}
 
       <div className="tcg-grid">
         {shown.map((c) => (
