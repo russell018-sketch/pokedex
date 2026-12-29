@@ -6,13 +6,14 @@ import { totalOwnedCopies } from '../ownedData.js'
 import { exportAllData, importAllData } from '../fullBackup.js'
 import RetryMessage from '../components/RetryMessage.jsx'
 import IllustrationRareBinder from '../components/IllustrationRareBinder.jsx'
+import { loadMasterSetView } from '../masterSetSelections.js'
 
 export default function Collection() {
   const [owned] = useOwned()
   const [cards, setCards] = useState([])
   const [error, setError] = useState('')
   const [backupMessage, setBackupMessage] = useState('')
-  const [masterSetOpen, setMasterSetOpen] = useState(false)
+  const [masterSetOpen, setMasterSetOpen] = useState(() => loadMasterSetView().opened)
 
   useEffect(() => {
     let active = true

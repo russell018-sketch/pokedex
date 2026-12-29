@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { getAllPokemon, getPokemonIllustrationCards, spriteUrl } from '../api.js'
 import { useOwned } from '../owned.js'
-import { loadMasterSetSelections, MASTER_SET_SELECTIONS_EVENT, saveMasterSetSelections } from '../masterSetSelections.js'
+import { loadMasterSetSelections, loadMasterSetView, MASTER_SET_SELECTIONS_EVENT, saveMasterSetSelections, saveMasterSetView } from '../masterSetSelections.js'
 import CardImage from './CardImage.jsx'
 import CardViewer from './CardViewer.jsx'
 import RetryMessage from './RetryMessage.jsx'
@@ -25,10 +25,11 @@ export default function IllustrationRareBinder({ onOpenChange }) {
   const [error, setError] = useState('')
   const [owned, , addOwned, removeOwned] = useOwned()
   const [selections, setSelections] = useState(loadMasterSetSelections)
-  const [page, setPage] = useState(0)
-  const [search, setSearch] = useState('')
-  const [generation, setGeneration] = useState('')
-  const [opened, setOpened] = useState(false)
+  const [savedView] = useState(loadMasterSetView)
+  const [page, setPage] = useState(savedView.page)
+  const [search, setSearch] = useState(savedView.search)
+  const [generation, setGeneration] = useState(savedView.generation)
+  const [opened, setOpened] = useState(savedView.opened)
   const [zoomed, setZoomed] = useState(null)
   const [compareKey, setCompareKey] = useState(null)
 
@@ -60,6 +61,11 @@ export default function IllustrationRareBinder({ onOpenChange }) {
       window.removeEventListener('storage', refreshSelections)
     }
   }, [])
+
+  useEffect(() => {
+    saveMasterSetView({ opened, page, search, generation })
+    onOpenChange?.(opened)
+  }, [opened, page, search, generation, onOpenChange])
 
   const pokemon = useMemo(() => {
     const byDex = new Map((allPokemon ?? []).map((entry) => [String(entry.id), {
