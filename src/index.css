@@ -1774,6 +1774,10 @@ a.set-link:hover { color: var(--red); text-decoration-color: currentColor; }
 .ir-mark-owned:hover { filter: brightness(1.1); }
 .ir-card-choice-actions { display: grid; width: 100%; gap: 5px; }
 .ir-card-choice-label { overflow: hidden; color: var(--ink-soft); font-size: 10px; font-weight: 700; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
+.ir-card-cycle { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 4px; }
+.ir-card-cycle > span { color: var(--ink-soft); font-size: 10px; font-variant-numeric: tabular-nums; }
+.ir-card-cycle > button { min-height: 28px; padding: 4px 6px; border: 1px solid var(--pocket-edge); border-radius: 7px; background: var(--pocket); color: var(--ink); font: inherit; font-size: 10px; font-weight: 700; cursor: pointer; }
+.ir-card-cycle > button:hover { border-color: var(--ink); }
 .ir-compare-button { min-height: 28px; padding: 4px 8px; border: 1px solid var(--pocket-edge); border-radius: 7px; background: var(--pocket); color: var(--ink); font: inherit; font-size: 10px; font-weight: 700; cursor: pointer; }
 .ir-compare-button:hover { border-color: var(--ink); }
 .ir-compare-overlay { position: fixed; inset: 0; z-index: 950; display: grid; place-items: center; padding: 20px; background: rgba(9, 13, 25, .82); }

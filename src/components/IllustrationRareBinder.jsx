@@ -156,6 +156,7 @@ export default function IllustrationRareBinder({ onOpenChange }) {
                   const entry = pagePokemon[index]
                   if (!entry) return <div className="binder-pocket" key={`empty-${index}`}><span className="binder-empty-pocket">Empty pocket</span></div>
                   const selected = selectedFor(entry)
+                  const selectedIndex = selected ? entry.cards.findIndex((card) => card.id === selected.id) : -1
                   const ownedIds = selected ? ownedIdsFor(selected.id) : []
                   const count = ownedIds.reduce((sum, id) => sum + (owned.get(id) ?? 0), 0)
                   return (
@@ -172,9 +173,11 @@ export default function IllustrationRareBinder({ onOpenChange }) {
                       {entry.cards.length > 1 && selected ? (
                         <div className="ir-card-choice-actions">
                           <span className="ir-card-choice-label">{selected.rarity === 'Special illustration rare' ? 'SIR' : 'IR'} · {selected.setName} · #{selected.number}</span>
-                          <button type="button" className="ir-compare-button" onClick={() => selectCard(entry, entry.cards[(entry.cards.findIndex((card) => card.id === selected.id) + 1) % entry.cards.length].id)}>
-                            Next IR / SIR →
-                          </button>
+                          <div className="ir-card-cycle">
+                            <button type="button" onClick={() => selectCard(entry, entry.cards[(selectedIndex + entry.cards.length - 1) % entry.cards.length].id)}>← Previous</button>
+                            <span>{selectedIndex + 1} of {entry.cards.length}</span>
+                            <button type="button" onClick={() => selectCard(entry, entry.cards[(selectedIndex + 1) % entry.cards.length].id)}>Next →</button>
+                          </div>
                           <button type="button" className="ir-compare-button" onClick={() => setCompareKey(entry.key)}>Compare cards</button>
                         </div>
                       ) : selected ? (
