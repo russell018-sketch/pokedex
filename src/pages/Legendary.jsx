@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { getAllPokemon } from '../api.js'
 import PokemonCard from '../components/PokemonCard.jsx'
+import RetryMessage from '../components/RetryMessage.jsx'
 
 const LEGENDARY_IDS = [
   144, 145, 146, 150,
@@ -38,7 +39,7 @@ export default function Legendary() {
   }, [all, search])
 
   if (error) {
-    return <p className="message">{error}</p>
+    return <RetryMessage>{error}</RetryMessage>
   }
 
   if (!all.length) {

@@ -8,6 +8,7 @@ import CardViewer from '../components/CardViewer.jsx'
 import OwnedButton from '../components/OwnedButton.jsx'
 import WishlistButton from '../components/WishlistButton.jsx'
 import useListParams from '../hooks/useListParams.js'
+import RetryMessage from '../components/RetryMessage.jsx'
 
 const variantText = (value) => String(value ?? '').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[-_]/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase())
 
@@ -110,7 +111,7 @@ function SetPage({ setId }) {
     )
   }, [cards, search, filter, typeFilter])
 
-  if (error) return <p className="message">{error} <Link to="/sets">Back</Link></p>
+  if (error) return <><RetryMessage>{error}</RetryMessage><p className="message"><Link to="/sets">Back to sets</Link></p></>
   if (!set) return <p className="message">Loading set…</p>
 
   const have = cards.filter((c) => owned.has(c.id)).length

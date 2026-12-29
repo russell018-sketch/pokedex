@@ -4,6 +4,7 @@ import { getSeriesWithSets } from '../api.js'
 import SetLogo from '../components/SetLogo.jsx'
 import { useOwned } from '../owned.js'
 import useListParams from '../hooks/useListParams.js'
+import RetryMessage from '../components/RetryMessage.jsx'
 
 // All sets, grouped by series (newest first)
 export default function Sets() {
@@ -36,7 +37,7 @@ export default function Sets() {
       .filter((s) => s.sets.length)
   }, [series, search])
 
-  if (error) return <p className="message">{error}</p>
+  if (error) return <RetryMessage>{error}</RetryMessage>
   if (!series) return <p className="message">Loading sets…</p>
 
   return (

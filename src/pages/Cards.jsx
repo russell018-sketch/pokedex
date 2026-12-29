@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { CARD_KINDS, getCardNames, getSeriesWithSets } from '../api.js'
 import useListParams from '../hooks/useListParams.js'
 import CardImage from '../components/CardImage.jsx'
+import RetryMessage from '../components/RetryMessage.jsx'
 
 const PAGE_SIZE = 60
 
@@ -79,7 +80,7 @@ export default function Cards() {
         </select>
       </div>
 
-      {error && <p className="message">{error}</p>}
+      {error && <RetryMessage>{error}</RetryMessage>}
       {!names && !error && <p className="message">Loading {CARD_KINDS[kind].label.toLowerCase()}…</p>}
 
       {names && (

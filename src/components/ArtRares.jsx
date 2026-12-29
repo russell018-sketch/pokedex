@@ -6,6 +6,7 @@ import { useOwned } from '../owned.js'
 import OwnedButton from './OwnedButton.jsx'
 import CardImage from './CardImage.jsx'
 import WishlistButton from './WishlistButton.jsx'
+import RetryMessage from './RetryMessage.jsx'
 
 // Card grid with rarity badges, owned tracking and zoom.
 // Pokémon pages pass dexNumber; Trainer/Energy pages pass their own loader + groups.
@@ -28,7 +29,7 @@ export default function ArtRares({
       .catch(() => setError('Could not load TCG cards right now. Try again later.'))
   }, [key]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (error) return <p className="message">{error}</p>
+  if (error) return <RetryMessage>{error}</RetryMessage>
   if (!cards) return <p className="message">Checking TCG cards…</p>
 
   const groups = groupDefs.map((g) => ({ ...g, list: cards.filter((c) => c.group === g.key) }))

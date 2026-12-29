@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import useListParams from '../hooks/useListParams.js'
 import { getAllPokemon, getTypes, getPokemonOfType } from '../api.js'
 import PokemonCard from '../components/PokemonCard.jsx'
+import RetryMessage from '../components/RetryMessage.jsx'
 
 const PAGE_SIZE = 60
 const SORTS = {
@@ -41,7 +42,7 @@ export default function Pokedex() {
     ).sort(SORTS[sort].fn)
   }, [all, search, typeSet, sort])
 
-  if (error) return <p className="message">{error}</p>
+  if (error) return <RetryMessage>{error}</RetryMessage>
   if (!all.length) return <p className="message">Loading Pokémon…</p>
 
   return (

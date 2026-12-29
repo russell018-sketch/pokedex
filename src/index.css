@@ -71,6 +71,13 @@ code { font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; }
 .container { max-width: 1180px; margin: 0 auto; padding: 28px 24px 48px; }
 .footer { text-align: center; font-size: 13px; color: var(--ink-soft); padding: 28px 24px 40px; }
 .message { text-align: center; padding: 48px 16px; color: var(--ink-soft); }
+.retry-message { display: grid; justify-items: center; gap: 10px; text-align: center; padding: 36px 16px; color: var(--ink-soft); }
+.retry-message p { margin: 0; }
+.retry-inline { display: grid; justify-items: start; gap: 8px; }
+.retry-inline p { margin: 0; }
+.retry-button { min-height: 40px; padding: 8px 16px; border: 0; border-radius: 999px; background: var(--solid); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.retry-button:hover { filter: brightness(1.08); }
+.retry-button:focus-visible { outline: 3px solid var(--foil); outline-offset: 3px; }
 .message a, .back, .link-btn { color: var(--red); font-weight: 600; }
 .back { display: inline-block; margin-bottom: 8px; }
 .back:hover, .link-btn:hover { text-decoration: underline; }

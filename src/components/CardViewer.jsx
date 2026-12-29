@@ -35,19 +35,22 @@ const listOf = (arr) => (arr?.length ? arr.map((w) => <span key={w.type}><Energy
 export default function CardViewer({ card, onClose }) {
   const [info, setInfo] = useState(null)
   const [error, setError] = useState(false)
+  const [retry, setRetry] = useState(0)
 
   useEffect(() => {
     if (!card) return
     setInfo(null); setError(false)
-    getCardDetails(card.id).then(setInfo).catch(() => setError(true))
+    let active = true
+    getCardDetails(card.id).then((result) => { if (active) setInfo(result) }).catch(() => { if (active) setError(true) })
     const onKey = (e) => e.key === 'Escape' && onClose()
     document.addEventListener('keydown', onKey)
     document.body.style.overflow = 'hidden'
     return () => {
+      active = false
       document.removeEventListener('keydown', onKey)
       document.body.style.overflow = ''
     }
-  }, [card, onClose])
+  }, [card, onClose, retry])
 
   if (!card) return null
   const c = info ?? {}
@@ -73,7 +76,7 @@ export default function CardViewer({ card, onClose }) {
             {' · '}#{c.localId ?? card.number}{total ? `/${total}` : ''}
           </p>
 
-          {error && <p className="message">Could not load this card's details.</p>}
+          {error && <div className="retry-inline" role="alert"><p>Could not load this card&apos;s details.</p><button type="button" className="retry-button" onClick={() => setRetry((value) => value + 1)}>Try again</button></div>}
           {!info && !error && <p className="tcg-hint">Loading card details…</p>}
 
           {info && (

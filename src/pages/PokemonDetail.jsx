@@ -3,6 +3,7 @@ import { useParams, Link, useNavigate, useLocation } from 'react-router-dom'
 import { getPokemon, getSpecies, spriteUrl, getAllPokemon } from '../api.js'
 import ArtRares from '../components/ArtRares.jsx'
 import Lightbox from '../components/Lightbox.jsx'
+import RetryMessage from '../components/RetryMessage.jsx'
 
 export default function PokemonDetail() {
   const { name } = useParams()
@@ -49,7 +50,7 @@ export default function PokemonDetail() {
     return () => window.removeEventListener('keydown', onKey)
   })
 
-  if (error) return <p className="message">{error} <Link to="/">Back</Link></p>
+  if (error) return <><RetryMessage>{error}</RetryMessage><p className="message"><Link to="/">Back to Pokédex</Link></p></>
   if (!poke) return <p className="message">Loading…</p>
 
   return (

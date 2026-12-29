@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { getNoPictureCards, backupImage } from '../api.js'
 import CardImage from '../components/CardImage.jsx'
 import useListParams from '../hooks/useListParams.js'
+import RetryMessage from '../components/RetryMessage.jsx'
 
 // Remember which cards the backup server has, so the check only runs once a week
 const CACHE_KEY = 'backup-picture-check'
@@ -87,7 +88,7 @@ export default function Missing() {
       .filter((s) => s.cards.length)
   }, [missingSets, setFilter, search])
 
-  if (error) return <p className="message">{error}</p>
+  if (error) return <RetryMessage>{error}</RetryMessage>
   if (!sets) return <p className="message">Finding cards without a picture…</p>
 
   return (

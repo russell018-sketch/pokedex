@@ -4,6 +4,7 @@ import { useOwned } from '../owned.js'
 import DigitalBinder from '../components/DigitalBinder.jsx'
 import { totalOwnedCopies } from '../ownedData.js'
 import { exportAllData, importAllData } from '../fullBackup.js'
+import RetryMessage from '../components/RetryMessage.jsx'
 
 export default function Collection() {
   const [owned] = useOwned()
@@ -55,7 +56,7 @@ export default function Collection() {
         <span>Merges with data already saved in this browser.</span>
       </div>
       {backupMessage && <p className="backup-message" role="status">{backupMessage}</p>}
-      {error && <p className="message">{error}</p>}
+      {error && <RetryMessage>{error}</RetryMessage>}
       <DigitalBinder cards={cards} />
     </section>
   )
