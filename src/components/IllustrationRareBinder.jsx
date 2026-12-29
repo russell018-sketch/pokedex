@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { getAllPokemon, getIllustrationRarePokemonCards, spriteUrl } from '../api.js'
+import { getAllPokemon, getPokemonIllustrationCards, spriteUrl } from '../api.js'
 import { useOwned } from '../owned.js'
 import CardImage from './CardImage.jsx'
 import CardViewer from './CardViewer.jsx'
@@ -31,7 +31,7 @@ export default function IllustrationRareBinder() {
 
   useEffect(() => {
     let active = true
-    Promise.all([getIllustrationRarePokemonCards(), getAllPokemon()])
+    Promise.all([getPokemonIllustrationCards(), getAllPokemon()])
       .then(([result, pokedex]) => {
         if (!active) return
         setCards(result)
@@ -82,7 +82,7 @@ export default function IllustrationRareBinder() {
       <div className="binder-title-row">
         <div>
           <h2>Master Set</h2>
-          <p>Choose one Illustration Rare card for each Pokémon.</p>
+          <p>Choose one Illustration Rare or Special Illustration Rare card for each Pokémon.</p>
         </div>
       </div>
 
@@ -96,9 +96,9 @@ export default function IllustrationRareBinder() {
                 <span className="binder-cover-spine" aria-hidden="true"><span>MASTER SET</span></span>
                 <span className="binder-cover-front">
                   <span className="binder-cover-brand">POKÉMON CARD COLLECTION</span>
-                  <span className="ir-master-cover-mark" aria-hidden="true">IR</span>
+                  <span className="ir-master-cover-mark" aria-hidden="true">IR<br />SIR</span>
                   <strong className="binder-cover-title">Master Set</strong>
-                  <span className="binder-cover-count">{ownedCount} / {collectablePokemon.length} IR Pokémon</span>
+                  <span className="binder-cover-count">{ownedCount} / {collectablePokemon.length} Pokémon</span>
                   <span className="binder-cover-open">Open binder <span aria-hidden="true">→</span></span>
                 </span>
               </button>
@@ -108,10 +108,10 @@ export default function IllustrationRareBinder() {
               <button type="button" className="binder-back-to-covers" onClick={() => setOpened(false)}>← Close binder</button>
               <div className="ir-master-progress">
                 <div className="progress-bar"><div style={{ width: `${percent}%` }} /></div>
-                <span>{ownedCount} / {collectablePokemon.length} IR Pokémon collected ({percent}%)</span>
+                <span>{ownedCount} / {collectablePokemon.length} Pokémon collected ({percent}%)</span>
               </div>
               <div className="binder-page-heading">
-                <h3>Pokémon Illustration Rares</h3>
+                <h3>Pokémon IR / SIR</h3>
                 <div className="binder-page-nav">
                   <button type="button" onClick={() => setPage((value) => Math.max(0, value - 1))} disabled={page === 0}>← Previous</button>
                   <span>Page {page + 1} of {pageCount}</span>
@@ -139,13 +139,13 @@ export default function IllustrationRareBinder() {
                       <span className="binder-card-name" title={entry.name}>{entry.name}</span>
                       {entry.cards.length > 1 && selected ? (
                         <label className="ir-card-choice">
-                          <span>Choose IR</span>
-                          <select aria-label={`Choose Illustration Rare card for ${entry.name}`} value={selected.id} onChange={(event) => selectCard(entry, event.target.value)}>
-                            {entry.cards.map((card) => <option key={card.id} value={card.id}>{card.setName} · #{card.number}</option>)}
+                          <span>Choose IR / SIR</span>
+                          <select aria-label={`Choose Illustration Rare or Special Illustration Rare card for ${entry.name}`} value={selected.id} onChange={(event) => selectCard(entry, event.target.value)}>
+                            {entry.cards.map((card) => <option key={card.id} value={card.id}>{card.rarity === 'Special illustration rare' ? 'SIR' : 'IR'} · {card.setName} · #{card.number}</option>)}
                           </select>
                         </label>
                       ) : selected ? (
-                        <small className="ir-master-card-set">{selected.setName} · #{selected.number}</small>
+                        <small className="ir-master-card-set">{selected.rarity === 'Special illustration rare' ? 'SIR' : 'IR'} · {selected.setName} · #{selected.number}</small>
                       ) : (
                         <small className="ir-master-card-set">No Illustration Rare available</small>
                       )}
@@ -155,7 +155,7 @@ export default function IllustrationRareBinder() {
                           <span>{count ? `${count} owned` : 'Missing'}</span>
                           <button type="button" onClick={() => addOwned(selected.id)} aria-label={`Add selected IR for ${entry.name}`}>+</button>
                         </div>
-                      ) : <span className="ir-master-no-card">Not available yet</span>}
+                      ) : <span className="ir-master-no-card">No IR / SIR available</span>}
                     </div>
                   )
                 })}

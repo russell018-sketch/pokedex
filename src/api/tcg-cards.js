@@ -157,14 +157,19 @@ export async function getChaseCards(dexNumber) {
   return cards
 }
 
-// All Pokémon Illustration Rare cards, used by the dedicated master-set binder.
-export async function getIllustrationRarePokemonCards() {
-  const key = 'pokemon-illustration-rare-master-set'
+// Pokémon Illustration Rare and Special Illustration Rare cards for the master-set binder.
+export async function getPokemonIllustrationCards() {
+  const key = 'pokemon-illustration-rarities-master-set'
   if (cache.has(key)) return cache.get(key)
-  const [cards, sets] = await Promise.all([
+  const [irCards, sirCards, sets] = await Promise.all([
     getJSON(`${TCGDEX}/cards?category=eq:Pokemon&rarity=eq:${encodeURIComponent('Illustration rare')}`),
+    getJSON(`${TCGDEX}/cards?category=eq:Pokemon&rarity=eq:${encodeURIComponent('Special illustration rare')}`),
     getSetInfo(),
   ])
+  const cards = [
+    ...irCards.map((card) => ({ ...card, rarity: 'Illustration rare' })),
+    ...sirCards.map((card) => ({ ...card, rarity: 'Special illustration rare' })),
+  ]
   const eligible = cards.filter((card) => !isPocket(card.id))
   const dexIds = new Map()
   const workers = Array.from({ length: Math.min(8, eligible.length) }, async (_, worker) => {
@@ -178,7 +183,7 @@ export async function getIllustrationRarePokemonCards() {
   })
   await Promise.all(workers)
   const result = eligible
-    .map((card) => ({ ...fromList(card, 'Illustration rare', sets, POKEMON_GROUPS, 'IR'), dexIds: dexIds.get(card.id) ?? [] }))
+    .map((card) => ({ ...fromList(card, card.rarity, sets, POKEMON_GROUPS, card.rarity === 'Special illustration rare' ? 'SIR' : 'IR'), dexIds: dexIds.get(card.id) ?? [] }))
     .sort((a, b) => a.setName.localeCompare(b.setName) || String(a.number).localeCompare(String(b.number), undefined, { numeric: true }))
   cache.set(key, result)
   return result
