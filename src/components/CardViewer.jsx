@@ -55,15 +55,19 @@ export default function CardViewer({ card, onClose }) {
   const total = set.cardCount?.official
 
   return (
-    <div className="lightbox card-viewer" onClick={onClose} role="dialog" aria-modal="true">
-      <button className="lightbox-close" onClick={onClose} aria-label="Close">×</button>
+    <div className="lightbox card-viewer" onClick={onClose} role="dialog" aria-modal="true" aria-labelledby="cv-title">
       <div className="cv-box" onClick={(e) => e.stopPropagation()}>
-        <div className="cv-image">
-          <CardImage key={card.id} card={{ ...card, image: card.imageLarge || card.image }} className="" />
-        </div>
+        <header className="cv-header">
+          <span>Card details</span>
+          <button className="lightbox-close cv-close" onClick={onClose} aria-label="Close card details">×</button>
+        </header>
+        <div className="cv-content">
+          <div className="cv-image">
+            <CardImage key={card.id} card={{ ...card, image: card.imageLarge || card.image }} className="" />
+          </div>
 
-        <div className="cv-info">
-          <h2>{card.name}</h2>
+          <div className="cv-info">
+          <h2 id="cv-title">{card.name}</h2>
           <p className="cv-sub">
             <Link to={`/sets/${setIdOf(card.id)}`} onClick={onClose} className="set-link">{set.name ?? card.setName}</Link>
             {' · '}#{c.localId ?? card.number}{total ? `/${total}` : ''}
@@ -116,6 +120,7 @@ export default function CardViewer({ card, onClose }) {
               {c.description && <p className="cv-flavor">{c.description}</p>}
             </>
           )}
+          </div>
         </div>
       </div>
     </div>
