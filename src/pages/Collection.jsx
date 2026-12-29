@@ -12,6 +12,7 @@ export default function Collection() {
   const [cards, setCards] = useState([])
   const [error, setError] = useState('')
   const [backupMessage, setBackupMessage] = useState('')
+  const [masterSetOpen, setMasterSetOpen] = useState(false)
 
   useEffect(() => {
     let active = true
@@ -58,8 +59,8 @@ export default function Collection() {
       </div>
       {backupMessage && <p className="backup-message" role="status">{backupMessage}</p>}
       {error && <RetryMessage>{error}</RetryMessage>}
-      <IllustrationRareBinder />
-      <DigitalBinder cards={cards} />
+      <IllustrationRareBinder onOpenChange={setMasterSetOpen} />
+      {!masterSetOpen && <DigitalBinder cards={cards} />}
     </section>
   )
 }
