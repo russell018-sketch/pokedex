@@ -14,7 +14,7 @@ function coverTheme(setName, index) {
   return `tone-${index % 4}`
 }
 
-export default function DigitalBinder({ cards }) {
+export default function DigitalBinder({ cards, onOpenChange }) {
   const [owned, , addOwned, removeOwned] = useOwned()
   const [openedSetId, setOpenedSetId] = useState(null)
   const [page, setPage] = useState(0)
@@ -80,7 +80,7 @@ export default function DigitalBinder({ cards }) {
               key={set.id}
               type="button"
               className={`binder-cover binder-cover-${coverTheme(set.name, index)}`}
-              onClick={() => { setOpenedSetId(set.id); setPage(0) }}
+              onClick={() => { setOpenedSetId(set.id); setPage(0); onOpenChange?.(true) }}
               aria-label={`Open ${set.name} binder, ${set.cards.length} cards`}
             >
               <span className="binder-cover-spine" aria-hidden="true"><span>MASTER SET</span></span>
@@ -98,7 +98,7 @@ export default function DigitalBinder({ cards }) {
         </div>
       ) : (
         <>
-          <button type="button" className="binder-back-to-covers" onClick={() => { setOpenedSetId(null); setPage(0) }}>← All binders</button>
+          <button type="button" className="binder-back-to-covers" onClick={() => { setOpenedSetId(null); setPage(0); onOpenChange?.(false) }}>← All binders</button>
 
           {!setCatalog.has(activeSet.id) ? (
             <p className="binder-empty">Loading the complete set list…</p>
